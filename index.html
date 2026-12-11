@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>FOCUS TOURNAMENT · Live</title>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:ital,wght@0,400;0,600;0,800;1,800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #09060c;
+      --bg-card: #140d1b;
+      --red-primary: #d90429;
+      --red-neon: #ff1e56;
+      --gold: #ffd700;
+      --text-main: #ffffff;
+      --text-muted: #a89fb5;
+      --border-neon: rgba(255, 30, 86, 0.45);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Montserrat', sans-serif; }
+    body {
+      background: radial-gradient(circle at top, #2b0918 0%, var(--bg-dark) 55%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding-bottom: 80px;
+    }
+
+    header {
+      text-align: center;
+      padding: 20px 15px 15px;
+      border-bottom: 1px solid var(--border-neon);
+      background: linear-gradient(180deg, rgba(217,4,41,0.22) 0%, rgba(9,6,12,0.95) 100%);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(10px);
+    }
+    .subtitle-top { font-size: 0.65rem; letter-spacing: 3px; color: var(--text-muted); text-transform: uppercase; }
+    h1.brand-title {
+      font-family: 'Anton', sans-serif;
+      font-size: 2.3rem;
+      line-height: 0.95;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #fff;
+      text-shadow: 0 3px 15px rgba(255, 30, 86, 0.7);
+      transform: skewX(-6deg);
+      margin: 4px 0;
+    }
+    h1.brand-title span {
+      display: block;
+      color: var(--red-primary);
+      -webkit-text-stroke: 1px #fff;
+      font-size: 2rem;
+    }
+    .tournament-badge {
+      display: inline-block;
+      background: var(--red-primary);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.75rem;
+      padding: 4px 12px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      margin-top: 6px;
+      box-shadow: 0 0 12px rgba(217, 4, 41, 0.6);
+    }
+
+    .tabs {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 15px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    .tab-btn {
+      flex: 1;
+      background: var(--bg-card);
+      border: 1px solid var(--border-neon);
+      color: var(--text-muted);
+      padding: 10px 6px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .tab-btn.active {
+      background: var(--red-primary);
+      color: #fff;
+      border-color: #fff;
+      box-shadow: 0 0 15px rgba(255, 30, 86, 0.5);
+    }
+
+    .container { max-width: 600px; margin: 0 auto; padding: 0 14px; }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .group-header {
+      font-family: 'Anton', sans-serif;
+      font-size: 1.3rem;
+      color: var(--red-neon);
+      letter-spacing: 1px;
+      margin: 18px 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-transform: uppercase;
+    }
+    .match-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-neon);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    }
+    .match-card:active { transform: scale(0.98); }
+    .match-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      margin-bottom: 10px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .status-pill {
+      padding: 3px 8px;
+      border-radius: 20px;
+      font-weight: 800;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+    }
+    .status-live { background: rgba(255, 30, 86, 0.2); color: #ff3b6b; border: 1px solid #ff3b6b; animation: pulse 1.4s infinite; }
+    .status-scheduled { background: rgba(255,255,255,0.08); color: #ccc; }
+    .status-finished { background: rgba(46, 204, 113, 0.15); color: #2ecc71; }
+
+    @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.45; } 100% { opacity: 1; } }
+
+    .match-teams {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+    .team-home { text-align: right; }
+    .team-away { text-align: left; }
+    .score-box {
+      background: #09060c;
+      border: 1px solid var(--red-neon);
+      padding: 6px 14px;
+      border-radius: 10px;
+      font-family: 'Anton', sans-serif;
+      font-size: 1.35rem;
+      letter-spacing: 2px;
+      color: #fff;
+      min-width: 74px;
+      text-align: center;
+    }
+
+    .table-wrap {
+      background: var(--bg-card);
+      border: 1px solid var(--border-neon);
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th { background: rgba(217, 4, 41, 0.25); color: #fff; padding: 10px 6px; font-weight: 800; text-align: center; }
+    th:nth-child(2), td:nth-child(2) { text-align: left; padding-left: 8px; }
+    td { padding: 10px 6px; text-align: center; border-top: 1px solid rgba(255,255,255,0.06); font-weight: 600; }
+    tr.qualify td:first-child { border-left: 3px solid var(--gold); color: var(--gold); font-weight: 800; }
+
+    .bracket-card {
+      background: linear-gradient(135deg, #1b0d24 0%, #120918 100%);
+      border: 1px solid var(--red-neon);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .bracket-card.final-gold {
+      border: 2px solid var(--gold);
+      box-shadow: 0 0 20px rgba(255, 215, 0, 0.25);
+    }
+    .bracket-title {
+      font-family: 'Anton', sans-serif;
+      font-size: 1.05rem;
+      color: var(--red-neon);
+      margin-bottom: 8px;
+      letter-spacing: 0.5px;
+    }
+    .bracket-card.final-gold .bracket-title { color: var(--gold); }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.88);
+      z-index: 100;
+      overflow-y: auto;
+      padding: 15px;
+      backdrop-filter: blur(6px);
+    }
+    .modal-overlay.open { display: block; }
+    .modal-box {
+      background: #120b18;
+      border: 1px solid var(--red-neon);
+      border-radius: 18px;
+      max-width: 520px;
+      margin: 10px auto 40px;
+      padding: 18px;
+      position: relative;
+    }
+    .close-btn {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      background: rgba(255,255,255,0.1);
+      border: none;
+      color: #fff;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+    .of-scoreboard {
+      text-align: center;
+      padding: 12px 0 18px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .of-timer {
+      font-family: 'Anton', sans-serif;
+      font-size: 1.5rem;
+      color: var(--red-neon);
+      margin: 6px 0;
+    }
+    .of-teams-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .of-team-name { font-weight: 800; font-size: 1.05rem; }
+    .of-big-score {
+      font-family: 'Anton', sans-serif;
+      font-size: 2.5rem;
+      background: #09060c;
+      padding: 4px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border-neon);
+    }
+
+    .timeline { margin-top: 18px; position: relative; padding: 10px 0; }
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: rgba(255, 30, 86, 0.35);
+      transform: translateX(-50%);
+    }
+    .event-row {
+      display: grid;
+      grid-template-columns: 1fr 44px 1fr;
+      align-items: center;
+      margin-bottom: 14px;
+      font-size: 0.82rem;
+    }
+    .event-home { text-align: right; padding-right: 10px; font-weight: 600; }
+    .event-away { text-align: left; padding-left: 10px; font-weight: 600; }
+    .event-min {
+      background: #1f1229;
+      border: 1px solid var(--red-neon);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.72rem;
+      text-align: center;
+      padding: 4px 0;
+      border-radius: 12px;
+      z-index: 2;
+    }
+
+    .admin-panel {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--gold);
+      display: none;
+    }
+    .admin-visible .admin-panel { display: block; }
+    .btn {
+      background: var(--red-primary);
+      color: #fff;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.8rem;
+      cursor: pointer;
+      text-transform: uppercase;
+    }
+    .btn-gold { background: var(--gold); color: #000; }
+    .btn-dark { background: #261933; border: 1px solid rgba(255,255,255,0.2); }
+    .btn-sm { padding: 6px 10px; font-size: 0.72rem; }
+    input, select, textarea {
+      width: 100%;
+      background: #09060c;
+      border: 1px solid rgba(255,255,255,0.2);
+      color: #fff;
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      font-size: 0.85rem;
+    }
+    label { display: block; font-size: 0.75rem; font-weight: 800; color: var(--text-muted); margin-bottom: 4px; text-transform: uppercase; }
+
+    .footer-auth {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(9, 6, 12, 0.95);
+      border-top: 1px solid rgba(255,255,255,0.1);
+      padding: 8px 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      z-index: 60;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="subtitle-top">More Than A Game · Rutigliano</div>
+  <h1 class="brand-title">FOCUS<span>TOURNAMENT</span></h1>
+  <div class="tournament-badge" id="header-tournament-name">Caricamento Torneo...</div>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('partite')">Partite</button>
+  <button class="tab-btn" onclick="switchTab('classifica')">Classifica</button>
+  <button class="tab-btn" onclick="switchTab('fasi-finali')">Fasi Finali</button>
+  <button class="tab-btn admin-only-tab" id="tab-setup-btn" style="display:none; border-color: var(--gold); color: var(--gold);" onclick="switchTab('setup')">⚙ Nuovo</button>
+</div>
+
+<div class="container">
+  <div id="tab-partite" class="section active"></div>
+  <div id="tab-classifica" class="section"></div>
+  <div id="tab-fasi-finali" class="section"></div>
+
+  <div id="tab-setup" class="section">
+    <div class="bracket-card" style="margin-top:15px;">
+      <div class="bracket-title">CREA NUOVO TORNEO</div>
+      <label>Nome Edizione Torneo</label>
+      <input type="text" id="setup-name" placeholder="Es. Torneo Dicembre 2026">
+
+      <label>Formato Torneo</label>
+      <select id="setup-format" onchange="toggleGroupInputs()">
+        <option value="double_group">Doppio Girone (A e B) + Semifinali & Finali</option>
+        <option value="single_group">Girone Unico (Tutti contro tutti)</option>
+      </select>
+
+      <label>Modalità Gironi</label>
+      <select id="setup-legs">
+        <option value="1">Solo Andata</option>
+        <option value="2">Andata e Ritorno</option>
+      </select>
+
+      <div id="input-group-a">
+        <label id="label-group-a">Squadre Girone A (una per riga)</label>
+        <textarea id="setup-teams-a" rows="4" placeholder="Squadra 1&#10;Squadra 2&#10;Squadra 3"></textarea>
+      </div>
+
+      <div id="input-group-b">
+        <label>Squadre Girone B (una per riga)</label>
+        <textarea id="setup-teams-b" rows="4" placeholder="Squadra 4&#10;Squadra 5&#10;Squadra 6"></textarea>
+      </div>
+
+      <button class="btn btn-gold" style="width:100%;" onclick="createNewTournament()">Genera Calendario e Avvia Torneo</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="match-modal">
+  <div class="modal-box" id="modal-box-root">
+    <button class="close-btn" onclick="closeMatchModal()">✕</button>
+    <div class="of-scoreboard">
+      <div id="modal-phase" style="font-size:0.72rem; color:var(--text-muted); font-weight:800; text-transform:uppercase;"></div>
+      <div id="modal-status-badge" style="margin-top:4px;"></div>
+      <div class="of-timer" id="modal-timer">00:00</div>
+      <div class="of-teams-row">
+        <div class="of-team-name" id="modal-home-name">Casa</div>
+        <div class="of-big-score" id="modal-score">0 - 0</div>
+        <div class="of-team-name" id="modal-away-name">Ospiti</div>
+      </div>
+    </div>
+
+    <div class="timeline" id="modal-timeline"></div>
+
+    <div class="admin-panel">
+      <div style="color:var(--gold); font-weight:800; font-size:0.8rem; margin-bottom:10px;">⚡ CONTROLLO LIVE ORGANIZZATORE</div>
+
+      <label>Orario / Etichetta Partita</label>
+      <div style="display:flex; gap:6px; margin-bottom:10px;">
+        <input type="text" id="admin-time-label" placeholder="Es. Ore 20:30" style="margin:0;">
+        <button class="btn btn-dark btn-sm" onclick="saveMatchMeta()">Salva Orario</button>
+      </div>
+
+      <div id="admin-edit-teams-box" style="display:none; margin-bottom:10px;">
+        <label>Nomi Squadre (Fasi Finali)</label>
+        <div style="display:flex; gap:6px;">
+          <input type="text" id="admin-home-edit" style="margin:0;">
+          <input type="text" id="admin-away-edit" style="margin:0;">
+          <button class="btn btn-dark btn-sm" onclick="saveFinalTeams()">OK</button>
+        </div>
+      </div>
+
+      <label>Stato Partita & Cronometro (12 min)</label>
+      <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
+        <button class="btn btn-dark btn-sm" onclick="setMatchStatus('scheduled')">In Programma</button>
+        <button class="btn btn-sm" onclick="startMatchLive()">▶ Avvia / Riprendi Live</button>
+        <button class="btn btn-dark btn-sm" onclick="pauseMatchLive()">⏸ Pausa</button>
+        <button class="btn btn-dark btn-sm" style="color:#2ecc71;" onclick="setMatchStatus('finished')">✔ Termina</button>
+      </div>
+
+      <label>Minuti di Recupero (oltre il 12')</label>
+      <div style="display:flex; gap:6px; margin-bottom:12px;">
+        <button class="btn btn-dark btn-sm" onclick="setAddedTime(0)">0'</button>
+        <button class="btn btn-dark btn-sm" onclick="setAddedTime(1)">+1'</button>
+        <button class="btn btn-dark btn-sm" onclick="setAddedTime(2)">+2'</button>
+        <button class="btn btn-dark btn-sm" onclick="setAddedTime(3)">+3'</button>
+        <button class="btn btn-dark btn-sm" onclick="setAddedTime(4)">+4'</button>
+      </div>
+
+      <label>Aggiungi Evento (Gol / Cartellino)</label>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px;">
+        <select id="ev-team">
+          <option value="home">Squadra Casa</option>
+          <option value="away">Squadra Ospite</option>
+        </select>
+        <select id="ev-type">
+          <option value="goal">⚽ Gol</option>
+          <option value="yellow">🟨 Ammonizione</option>
+          <option value="red">🟥 Espulsione</option>
+        </select>
+      </div>
+      <div style="display:grid; grid-template-columns: 2fr 1fr; gap:6px;">
+        <input type="text" id="ev-player" placeholder="Nome giocatore (es. Rossi)">
+        <input type="text" id="ev-minute" placeholder="Min (es. 8')">
+      </div>
+      <button class="btn btn-gold" style="width:100%;" onclick="addMatchEvent()">+ Registra Evento</button>
+
+      <div style="margin-top:12px; text-align:right;">
+        <button class="btn btn-dark btn-sm" style="color:#ff4d4d;" onclick="resetMatchScore()">Azzera Risultato ed Eventi</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footer-auth">
+  <span id="auth-status" style="color:var(--text-muted);">Modalità Spettatore · Live</span>
+  <button class="btn btn-dark btn-sm" id="auth-btn" onclick="handleAuth()">Accesso Staff</button>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { getFirestore, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyA7ufVChgPDKiL5w6JpUcR5-yr73oTPuDs",
+    authDomain: "focustournament-4c6a5.firebaseapp.com",
+    projectId: "focustournament-4c6a5",
+    storageBucket: "focustournament-4c6a5.firebasestorage.app",
+    messagingSenderId: "1043156266693",
+    appId: "1:1043156266693:web:5e91534d2f478f5c148aac"
+  };
+
+  const ADMIN_EMAIL = "focustournament@gmail.com";
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  const provider = new GoogleAuthProvider();
+  const tournamentRef = doc(db, "tournaments", "active");
+
+  let isAdmin = false;
+  let currentData = null;
+  let selectedMatchId = null;
+
+  onAuthStateChanged(auth, (user) => {
+    if (user && user.email === ADMIN_EMAIL) {
+      isAdmin = true;
+      document.body.classList.add("admin-visible");
+      document.getElementById("tab-setup-btn").style.display = "block";
+      document.getElementById("auth-status").innerHTML = "⚡ Staff: <b>" + user.email + "</b>";
+      document.getElementById("auth-btn").innerText = "Esci";
+    } else {
+      isAdmin = false;
+      document.body.classList.remove("admin-visible");
+      document.getElementById("tab-setup-btn").style.display = "none";
+      document.getElementById("auth-status").innerText = "Modalità Spettatore · Live";
+      document.getElementById("auth-btn").innerText = "Accesso Staff";
+      if (user) {
+        alert("Accesso consentito solo all'account ufficiale " + ADMIN_EMAIL);
+        signOut(auth);
+      }
+    }
+  });
+
+  window.handleAuth = () => {
+    if (isAdmin) signOut(auth);
+    else signInWithPopup(auth, provider);
+  };
+
+  onSnapshot(tournamentRef, (snap) => {
+    if (snap.exists()) {
+      currentData = snap.data();
+    } else {
+      currentData = {
+        name: "TORNEO CALCIO A 5",
+        format: "double_group",
+        teamsA: ["Squadra A1", "Squadra A2", "Squadra A3"],
+        teamsB: ["Squadra B1", "Squadra B2", "Squadra B3"],
+        matches: [
+          { id: "m1", phase: "Girone A", home: "Squadra A1", away: "Squadra A2", homeScore: 0, awayScore: 0, status: "scheduled", timeLabel: "In programma", elapsedSec: 0, startedAt: null, addedTime: 0, events: [] },
+          { id: "m2", phase: "Girone B", home: "Squadra B1", away: "Squadra B2", homeScore: 0, awayScore: 0, status: "scheduled", timeLabel: "In programma", elapsedSec: 0, startedAt: null, addedTime: 0, events: [] },
+          { id: "sf1", phase: "Semifinale 1", isFinalPhase: true, home: "1° Girone A", away: "2° Girone B", homeScore: 0, awayScore: 0, status: "scheduled", timeLabel: "Semifinale", elapsedSec: 0, startedAt: null, addedTime: 0, events: [] },
+          { id: "sf2", phase: "Semifinale 2", isFinalPhase: true, home: "1° Girone B", away: "2° Girone A", homeScore: 0, awayScore: 0, status: "scheduled", timeLabel: "Semifinale", elapsedSec: 0, startedAt: null, addedTime: 0, events: [] },
+          { id: "f34", phase: "Finale 3°/4° Posto", isFinalPhase: true, home: "Perdente SF1", away: "Perdente SF2", homeScore: 0, awayScore: 0, status: "scheduled", timeLabel: "Finale 3°/4°", elapsedSec: 0, startedAt: null, addedTime: 0, events: [] },
+          { id: "fin", phase: "FINALISSIMA", isFinalPhase: true, home: "Vincente SF1", away: "Vincente SF2", homeScore: 0, awayScore: 0, status: "scheduled", timeLabel: "Finale", elapsedSec: 0, startedAt: null, addedTime: 0, events: [] }
+        ]
+      };
+    }
+    renderAll();
+    if (selectedMatchId) renderMatchModal();
+  });
+
+  async function saveData() {
+    if (!isAdmin) return;
+    await setDoc(tournamentRef, currentData);
+  }
+
+  function getMatchTimeDisplay(m) {
+    if (m.status === "scheduled") return m.timeLabel || "In programma";
+    if (m.status === "finished") return "FINITA";
+    let totalSec = m.elapsedSec || 0;
+    if (m.startedAt) {
+      totalSec += Math.floor((Date.now() - m.startedAt) / 1000);
+    }
+    const mins = Math.floor(totalSec / 60);
+    const secs = totalSec % 60;
+    const mm = String(mins).padStart(2, "0");
+    const ss = String(secs).padStart(2, "0");
+    if (mins >= 12) {
+      const extra = m.addedTime > 0 ? ` (+${m.addedTime}')` : "";
+      return `12:00${extra} · ${mm}:${ss}`;
+    }
+    return `${mm}:${ss} / 12'`;
+  }
+
+  function getCurrentMinuteNumber(m) {
+    let totalSec = m.elapsedSec || 0;
+    if (m.startedAt) totalSec += Math.floor((Date.now() - m.startedAt) / 1000);
+    const mins = Math.floor(totalSec / 60) + 1;
+    if (mins > 12) return `12+${mins - 12}'`;
+    return `${mins}'`;
+  }
+
+  function renderAll() {
+    if (!currentData) return;
+    document.getElementById("header-tournament-name").innerText = currentData.name;
+
+    const partiteEl = document.getElementById("tab-partite");
+    partiteEl.innerHTML = "";
+    const phases = currentData.format === "double_group" ? ["Girone A", "Girone B"] : ["Girone Unico"];
+
+    phases.forEach(phaseName => {
+      const groupMatches = currentData.matches.filter(m => m.phase === phaseName);
+      if (groupMatches.length === 0) return;
+      let html = `<div class="group-header">⚽ ${phaseName}</div>`;
+      groupMatches.forEach(m => { html += buildMatchCardHTML(m); });
+      partiteEl.innerHTML += html;
+    });
+
+    const classEl = document.getElementById("tab-classifica");
+    classEl.innerHTML = "";
+    phases.forEach(phaseName => {
+      const teams = phaseName === "Girone B" ? currentData.teamsB : currentData.teamsA;
+      if (!teams || teams.length === 0) return;
+      const stats = {};
+      teams.forEach(t => stats[t] = { name: t, pg: 0, v: 0, n: 0, p: 0, gf: 0, gs: 0, dr: 0, pt: 0 });
+
+      currentData.matches.filter(m => m.phase === phaseName && m.status !== "scheduled").forEach(m => {
+        if (!stats[m.home] || !stats[m.away]) return;
+        stats[m.home].pg++; stats[m.away].pg++;
+        stats[m.home].gf += m.homeScore; stats[m.home].gs += m.awayScore;
+        stats[m.away].gf += m.awayScore; stats[m.away].gs += m.homeScore;
+        if (m.homeScore > m.awayScore) { stats[m.home].v++; stats[m.home].pt += 3; stats[m.away].p++; }
+        else if (m.homeScore < m.awayScore) { stats[m.away].v++; stats[m.away].pt += 3; stats[m.home].p++; }
+        else { stats[m.home].n++; stats[m.away].n++; stats[m.home].pt += 1; stats[m.away].pt += 1; }
+      });
+
+      const sorted = Object.values(stats).map(s => ({ ...s, dr: s.gf - s.gs }))
+        .sort((a, b) => b.pt - a.pt || b.dr - a.dr || b.gf - a.gf);
+
+      let tableHTML = `<div class="group-header">🏆 Classifica ${phaseName}</div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>#</th><th>Squadra</th><th>PG</th><th>DR</th><th>GF</th><th>PT</th></tr></thead><tbody>`;
+      sorted.forEach((row, idx) => {
+        const qual = (currentData.format === "double_group" && idx < 2) || (currentData.format === "single_group" && idx < 4);
+        tableHTML += `<tr class="${qual ? 'qualify' : ''}">
+          <td>${idx + 1}</td><td>${row.name}</td><td>${row.pg}</td><td>${row.dr > 0 ? '+' + row.dr : row.dr}</td><td>${row.gf}</td><td style="color:#fff;font-weight:800;">${row.pt}</td>
+        </tr>`;
+      });
+      tableHTML += `</tbody></table></div>`;
+      classEl.innerHTML += tableHTML;
+    });
+
+    const finalEl = document.getElementById("tab-fasi-finali");
+    finalEl.innerHTML = `<div class="group-header">👑 Tabellone Fasi Finali</div>`;
+    const finalMatches = currentData.matches.filter(m => m.isFinalPhase);
+    finalMatches.forEach(m => {
+      const isGold = m.id === "fin";
+      finalEl.innerHTML += `<div class="bracket-card ${isGold ? 'final-gold' : ''}">
+        <div class="bracket-title">${isGold ? '🏆 ' : ''}${m.phase}</div>
+        ${buildMatchCardHTML(m, true)}
+      </div>`;
+    });
+  }
+
+  function buildMatchCardHTML(m, compact = false) {
+    let pill = `<span class="status-pill status-scheduled">${m.timeLabel || 'In programma'}</span>`;
+    if (m.status === "live") pill = `<span class="status-pill status-live">● LIVE · ${getMatchTimeDisplay(m)}</span>`;
+    if (m.status === "finished") pill = `<span class="status-pill status-finished">FINITA</span>`;
+
+    const scoreText = m.status === "scheduled" ? "VS" : `${m.homeScore} - ${m.awayScore}`;
+    return `<div class="match-card" style="${compact ? 'margin-bottom:0;' : ''}" onclick="openMatchModal('${m.id}')">
+      <div class="match-top"><span>${m.phase}</span>${pill}</div>
+      <div class="match-teams">
+        <div class="team-home">${m.home}</div>
+        <div class="score-box">${scoreText}</div>
+        <div class="team-away">${m.away}</div>
+      </div>
+    </div>`;
+  }
+
+  window.openMatchModal = (id) => {
+    selectedMatchId = id;
+    document.getElementById("match-modal").classList.add("open");
+    renderMatchModal();
+  };
+
+  window.closeMatchModal = () => {
+    selectedMatchId = null;
+    document.getElementById("match-modal").classList.remove("open");
+  };
+
+  function renderMatchModal() {
+    const m = currentData.matches.find(x => x.id === selectedMatchId);
+    if (!m) return;
+
+    document.getElementById("modal-phase").innerText = m.phase;
+    document.getElementById("modal-home-name").innerText = m.home;
+    document.getElementById("modal-away-name").innerText = m.away;
+    document.getElementById("modal-score").innerText = `${m.homeScore} - ${m.awayScore}`;
+    document.getElementById("modal-timer").innerText = getMatchTimeDisplay(m);
+
+    if (m.status === "live") document.getElementById("modal-status-badge").innerHTML = `<span class="status-pill status-live">● PARTITA IN CORSO</span>`;
+    else if (m.status === "finished") document.getElementById("modal-status-badge").innerHTML = `<span class="status-pill status-finished">PARTITA TERMINATA</span>`;
+    else document.getElementById("modal-status-badge").innerHTML = `<span class="status-pill status-scheduled">IN PROGRAMMA</span>`;
+
+    document.getElementById("admin-time-label").value = m.timeLabel || "";
+    const editTeamsBox = document.getElementById("admin-edit-teams-box");
+    if (m.isFinalPhase) {
+      editTeamsBox.style.display = "block";
+      document.getElementById("admin-home-edit").value = m.home;
+      document.getElementById("admin-away-edit").value = m.away;
+    } else {
+      editTeamsBox.style.display = "none";
+    }
+
+    const tl = document.getElementById("modal-timeline");
+    if (!m.events || m.events.length === 0) {
+      tl.innerHTML = `<div style="text-align:center; color:var(--text-muted); font-size:0.8rem; padding:20px 0;">Nessun evento registrato</div>`;
+    } else {
+      tl.innerHTML = m.events.map((ev, idx) => {
+        const icon = ev.type === "goal" ? "⚽" : ev.type === "yellow" ? "🟨" : "🟥";
+        const delBtn = isAdmin ? `<span onclick="deleteEvent(${idx})" style="color:#ff4d4d; cursor:pointer; margin-left:6px;">[x]</span>` : "";
+        const content = `${icon} ${ev.player} ${delBtn}`;
+        return `<div class="event-row">
+          <div class="event-home">${ev.team === "home" ? content : ""}</div>
+          <div class="event-min">${ev.minute}</div>
+          <div class="event-away">${ev.team === "away" ? content : ""}</div>
+        </div>`;
+      }).join("");
+    }
+  }
+
+  setInterval(() => {
+    if (!currentData) return;
+    const hasLive = currentData.matches.some(m => m.status === "live");
+    if (hasLive) {
+      renderAll();
+      if (selectedMatchId) renderMatchModal();
+    }
+  }, 1000);
+
+  window.saveMatchMeta = async () => {
+    const m = currentData.matches.find(x => x.id === selectedMatchId);
+    m.timeLabel = document.getElementById("admin-time-label").value;
+    await saveData();
+  };
+
+  window.saveFinalTeams = async () => {
+    const m = currentData.matches.find(x => x.id === selectedMatchId);
+    m.home = document.getElementById("admin-home-edit").value;
+    m.away = document.getElementById("admin-away-edit").value;
+    await saveData();
+  };
+
+  window.setMatchStatus = async (st) => {
+    const m = currentData.matches.find(x => x.id === selectedMatchId);
+    if (m.startedAt) {
+      m.elapsedSec = (m.elapsedSec || 0) + Math.floor((Date.now() - m.startedAt) / 1000);
+      m.startedAt = null;
+    }
+    m.status = st;
+    await saveData();
+  };
+
+  window.startMatchLive = async () => {
+    const m = currentData.matches.find(x => x.id === selectedMatchId);
+    m.status = "live";
+    if (!m.startedAt) m.startedAt = Date.now();
+    await saveData();
+  };
+
+  window.pauseMatchLive = async () => {
+    const m = currentData.matches.find(x => x.id === selectedMatchId);
+    if (m.startedAt) {
+      m.elapsedSec = (m.elapsedSec || 0) + Math.floor((Date.now() - m.startedAt) / 1000);
+      m.startedAt = null;
+    }
+    await saveData();
+  };
+
+  window.setAddedTime = async (mins) => {
+    const m = currentData.matches.find(x => x.id === selectedMatchId);
+    m.addedTime = mins;
+    await saveData();
+  };
+
+  window.addMatchEvent = async () => {
+    const m = currentData.matches.find(x => x.id === selectedMatchId);
+    const team = document.getElementById("ev-team").value;
+    const type = document.getElementById("ev-type").value;
+    const player = document.getElementById("ev-player").value.trim() || "Giocatore";
+    let minute = document.getElementById("ev-minute").value.trim();
+    if (!minute) minute = getCurrentMinuteNumber(m);
+
+    if (!m.events) m.events = [];
+    m.events.push({ team, type, player, minute });
+
+    if (type === "goal") {
+      if (team === "home") m.homeScore++;
+      else m.awayScore++;
+      if (m.status === "scheduled") m.status = "live";
+    }
+    document.getElementById("ev-player").value = "";
+    document.getElementById("ev-minute").value = "";
+    await saveData();
+  };
+
+  window.deleteEvent = async (idx) => {
+    const m = currentData.matches.find(x => x.id === selectedMatchId);
+    const ev = m.events[idx];
+    if (ev.type === "goal") {
+      if (ev.team === "home" && m.homeScore > 0) m.homeScore--;
+      if (ev.team === "away" && m.awayScore > 0) m.awayScore--;
+    }
+    m.events.splice(idx, 1);
+    await saveData();
+  };
+
+  window.resetMatchScore = async () => {
+    if (!confirm("Azzerare punteggio, cronometro ed eventi di questa partita?")) return;
+    const m = currentData.matches.find(x => x.id === selectedMatchId);
+    m.homeScore = 0; m.awayScore = 0; m.events = []; m.elapsedSec = 0; m.startedAt = null; m.addedTime = 0; m.status = "scheduled";
+    await saveData();
+  };
+
+  window.toggleGroupInputs = () => {
+    const fmt = document.getElementById("setup-format").value;
+    document.getElementById("input-group-b").style.display = fmt === "double_group" ? "block" : "none";
+    document.getElementById("label-group-a").innerText = fmt === "double_group" ? "Squadre Girone A (una per riga)" : "Tutte le Squadre (una per riga)";
+  };
+
+  function generateRoundRobin(teams, phaseName, legs, prefix) {
+    const list = [];
+    let counter = 1;
+    for (let leg = 0; leg < legs; leg++) {
+      for (let i = 0; i < teams.length; i++) {
+        for (let j = i + 1; j < teams.length; j++) {
+          const home = leg === 0 ? teams[i] : teams[j];
+          const away = leg === 0 ? teams[j] : teams[i];
+          list.push({
+            id: `${prefix}_${counter++}`,
+            phase: phaseName,
+            home, away,
+            homeScore: 0, awayScore: 0,
+            status: "scheduled",
+            timeLabel: leg === 0 ? "Andata" : "Ritorno",
+            elapsedSec: 0, startedAt: null, addedTime: 0, events: []
+          });
+        }
+      }
+    }
+    return list;
+  }
+
+  window.createNewTournament = async () => {
+    if (!confirm("Attenzione: questo sostituirà il torneo attuale con quello nuovo. Continuare?")) return;
+    const name = document.getElementById("setup-name").value.trim() || "FOCUS TOURNAMENT";
+    const format = document.getElementById("setup-format").value;
+    const legs = parseInt(document.getElementById("setup-legs").value);
+    const teamsA = document.getElementById("setup-teams-a").value.split("\n").map(s => s.trim()).filter(Boolean);
+    const teamsB = document.getElementById("setup-teams-b").value.split("\n").map(s => s.trim()).filter(Boolean);
+
+    let matches = [];
+    if (format === "double_group") {
+      matches = [
+        ...generateRoundRobin(teamsA, "Girone A", legs, "ga"),
+        ...generateRoundRobin(teamsB, "Girone B", legs, "gb"),
+        { id: "sf1", phase: "Semifinale 1", isFinalPhase: true, home: "1° Girone A", away: "2° Girone B", homeScore: 0, awayScore: 0, status: "scheduled", timeLabel: "Semifinale", elapsedSec: 0, startedAt: null, addedTime: 0, events: [] },
+        { id: "sf2", phase: "Semifinale 2", isFinalPhase: true, home: "1° Girone B", away: "2° Girone A", homeScore: 0, awayScore: 0, status: "scheduled", timeLabel: "Semifinale", elapsedSec: 0, startedAt: null, addedTime: 0, events: [] },
+        { id: "f34", phase: "Finale 3°/4° Posto", isFinalPhase: true, home: "Perdente SF1", away: "Perdente SF2", homeScore: 0, awayScore: 0, status: "scheduled", timeLabel: "Finale 3°/4°", elapsedSec: 0, startedAt: null, addedTime: 0, events: [] },
+        { id: "fin", phase: "FINALISSIMA", isFinalPhase: true, home: "Vincente SF1", away: "Vincente SF2", homeScore: 0, awayScore: 0, status: "scheduled", timeLabel: "Finale", elapsedSec: 0, startedAt: null, addedTime: 0, events: [] }
+      ];
+    } else {
+      matches = [
+        ...generateRoundRobin(teamsA, "Girone Unico", legs, "gu"),
+        { id: "sf1", phase: "Semifinale 1", isFinalPhase: true, home: "1° Classificata", away: "4° Classificata", homeScore: 0, awayScore: 0, status: "scheduled", timeLabel: "Semifinale", elapsedSec: 0, startedAt: null, addedTime: 0, events: [] },
+        { id: "sf2", phase: "Semifinale 2", isFinalPhase: true, home: "2° Classificata", away: "3° Classificata", homeScore: 0, awayScore: 0, status: "scheduled", timeLabel: "Semifinale", elapsedSec: 0, startedAt: null, addedTime: 0, events: [] },
+        { id: "f34", phase: "Finale 3°/4° Posto", isFinalPhase: true, home: "Perdente SF1", away: "Perdente SF2", homeScore: 0, awayScore: 0, status: "scheduled", timeLabel: "Finale 3°/4°", elapsedSec: 0, startedAt: null, addedTime: 0, events: [] },
+        { id: "fin", phase: "FINALISSIMA", isFinalPhase: true, home: "Vincente SF1", away: "Vincente SF2", homeScore: 0, awayScore: 0, status: "scheduled", timeLabel: "Finale", elapsedSec: 0, startedAt: null, addedTime: 0, events: [] }
+      ];
+    }
+
+    currentData = { name, format, teamsA, teamsB: format === "double_group" ? teamsB : [], matches };
+    await saveData();
+    switchTab("partite");
+    alert("Nuovo torneo creato con successo!");
+  };
+
+  window.switchTab = (tabName) => {
+    document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.getElementById("tab-" + tabName).classList.add("active");
+    event.target.classList.add("active");
+  };
+</script>
+</body>
+</html>
