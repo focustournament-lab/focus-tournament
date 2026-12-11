@@ -71,20 +71,20 @@
       justify-content: center;
       gap: 6px;
       padding: 12px 12px;
-      max-width: 640px;
+      max-width: 680px;
       margin: 0 auto;
       flex-wrap: wrap;
     }
     .tab-btn {
-      flex: 1 1 22%;
-      min-width: 78px;
+      flex: 1 1 18%;
+      min-width: 72px;
       background: var(--bg-card);
       border: 1px solid var(--border-neon);
       color: var(--text-muted);
       padding: 9px 6px;
       border-radius: 10px;
       font-weight: 800;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       text-transform: uppercase;
       cursor: pointer;
       transition: 0.2s;
@@ -96,7 +96,7 @@
       box-shadow: 0 0 15px rgba(255, 30, 86, 0.5);
     }
 
-    .container { max-width: 640px; margin: 0 auto; padding: 0 14px; }
+    .container { max-width: 680px; margin: 0 auto; padding: 0 14px; }
     .section { display: none; }
     .section.active { display: block; }
 
@@ -231,6 +231,56 @@
       background: rgba(46, 204, 113, 0.12);
       border-color: rgba(46, 204, 113, 0.45);
       color: #8ef5b8;
+    }
+
+    .rules-card {
+      background: linear-gradient(160deg, #1d0c19 0%, #120917 65%, #0d0711 100%);
+      border: 1px solid var(--border-neon);
+      border-radius: 16px;
+      padding: 18px 16px;
+      margin-top: 12px;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+    }
+    .rules-hero {
+      text-align: center;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid rgba(255, 30, 86, 0.35);
+    }
+    .rules-sport {
+      font-family: 'Anton', sans-serif;
+      font-size: 1.45rem;
+      letter-spacing: 1px;
+      color: #fff;
+      text-transform: uppercase;
+    }
+    .rules-category {
+      display: inline-block;
+      margin-top: 6px;
+      background: var(--red-primary);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      padding: 5px 12px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+    .rules-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .rules-list li {
+      background: rgba(255, 255, 255, 0.03);
+      border-left: 3px solid var(--red-neon);
+      border-radius: 0 10px 10px 0;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      line-height: 1.48;
+      color: #f4eef8;
+      font-weight: 600;
     }
 
     .bracket-card {
@@ -408,6 +458,7 @@
   <button class="tab-btn" data-tab="classifica" onclick="switchTab('classifica', this)">Classifica</button>
   <button class="tab-btn" data-tab="marcatori" onclick="switchTab('marcatori', this)">Marcatori</button>
   <button class="tab-btn" data-tab="fasi-finali" onclick="switchTab('fasi-finali', this)">Finali</button>
+  <button class="tab-btn" data-tab="regole" onclick="switchTab('regole', this)">Regole</button>
   <button class="tab-btn admin-only-tab" id="tab-setup-btn" data-tab="setup" style="display:none; border-color: var(--gold); color: var(--gold);" onclick="switchTab('setup', this)">⚙ Nuovo</button>
 </div>
 
@@ -416,6 +467,28 @@
   <div id="tab-classifica" class="section"></div>
   <div id="tab-marcatori" class="section"></div>
   <div id="tab-fasi-finali" class="section"></div>
+
+  <div id="tab-regole" class="section">
+    <div class="group-header">📜 Regole del Torneo</div>
+    <div class="rules-card">
+      <div class="rules-hero">
+        <div class="rules-sport">Torneo Calcio a 5</div>
+        <div class="rules-category">Categoria: Ragazzi Anni 2011 - 2008</div>
+      </div>
+      <ul class="rules-list">
+        <li>- Ogni squadra gioca con 4 giocatori di movimento e 1 portiere.</li>
+        <li>- Le sostituzioni sono illimitate e si eseguono a partita in corso, il giocatore che deve entrare può entrare solo se il giocatore che dovrà sostituire è già uscito.</li>
+        <li>- Durata partita: 12 minuti.</li>
+        <li>- La rimessa laterale e dal fondo si batte con i piedi.</li>
+        <li>- La rimessa laterale deve essere battuta entro 5 secondi e sulla linea in caso non venga eseguita anche solo una di queste due regole è valutato come controfallo.</li>
+        <li>- Il portiere non può toccare la palla se l'ultimo tocco è stato di un suo compagno di squadra.</li>
+        <li>- La scelta a inizio partita tra campo e possesso di palla verrà scelta attraverso una moneta.</li>
+        <li>- L'arbitro potrà estrarre cartellini gialli e rossi.</li>
+        <li>- In caso si prenda un qualsiasi tipo di cartellino, la prossima partita il cartellino non avrà nessun effetto.</li>
+        <li>- I cartellini valgono solo per la partita in cui vengono presi.</li>
+      </ul>
+    </div>
+  </div>
 
   <div id="tab-setup" class="section">
     <div class="bracket-card" style="margin-top:15px;">
