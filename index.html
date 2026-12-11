@@ -22,12 +22,12 @@
       background: radial-gradient(circle at top, #2b0918 0%, var(--bg-dark) 55%);
       color: var(--text-main);
       min-height: 100vh;
-      padding-bottom: 80px;
+      padding-bottom: 85px;
     }
 
     header {
       text-align: center;
-      padding: 20px 15px 15px;
+      padding: 18px 15px 14px;
       border-bottom: 1px solid var(--border-neon);
       background: linear-gradient(180deg, rgba(217,4,41,0.22) 0%, rgba(9,6,12,0.95) 100%);
       position: sticky;
@@ -38,7 +38,7 @@
     .subtitle-top { font-size: 0.65rem; letter-spacing: 3px; color: var(--text-muted); text-transform: uppercase; }
     h1.brand-title {
       font-family: 'Anton', sans-serif;
-      font-size: 2.3rem;
+      font-size: 2.2rem;
       line-height: 0.95;
       letter-spacing: 1px;
       text-transform: uppercase;
@@ -51,7 +51,7 @@
       display: block;
       color: var(--red-primary);
       -webkit-text-stroke: 1px #fff;
-      font-size: 2rem;
+      font-size: 1.9rem;
     }
     .tournament-badge {
       display: inline-block;
@@ -69,20 +69,22 @@
     .tabs {
       display: flex;
       justify-content: center;
-      gap: 8px;
-      padding: 12px 15px;
-      max-width: 600px;
+      gap: 6px;
+      padding: 12px 12px;
+      max-width: 640px;
       margin: 0 auto;
+      flex-wrap: wrap;
     }
     .tab-btn {
-      flex: 1;
+      flex: 1 1 22%;
+      min-width: 78px;
       background: var(--bg-card);
       border: 1px solid var(--border-neon);
       color: var(--text-muted);
-      padding: 10px 6px;
+      padding: 9px 6px;
       border-radius: 10px;
       font-weight: 800;
-      font-size: 0.78rem;
+      font-size: 0.72rem;
       text-transform: uppercase;
       cursor: pointer;
       transition: 0.2s;
@@ -94,13 +96,13 @@
       box-shadow: 0 0 15px rgba(255, 30, 86, 0.5);
     }
 
-    .container { max-width: 600px; margin: 0 auto; padding: 0 14px; }
+    .container { max-width: 640px; margin: 0 auto; padding: 0 14px; }
     .section { display: none; }
     .section.active { display: block; }
 
     .group-header {
       font-family: 'Anton', sans-serif;
-      font-size: 1.3rem;
+      font-size: 1.25rem;
       color: var(--red-neon);
       letter-spacing: 1px;
       margin: 18px 0 10px;
@@ -150,8 +152,8 @@
       font-weight: 800;
       font-size: 0.95rem;
     }
-    .team-home { text-align: right; }
-    .team-away { text-align: left; }
+    .team-home { text-align: right; word-break: break-word; }
+    .team-away { text-align: left; word-break: break-word; }
     .score-box {
       background: #09060c;
       border: 1px solid var(--red-neon);
@@ -172,11 +174,64 @@
       overflow: hidden;
       margin-bottom: 18px;
     }
-    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
     th { background: rgba(217, 4, 41, 0.25); color: #fff; padding: 10px 6px; font-weight: 800; text-align: center; }
     th:nth-child(2), td:nth-child(2) { text-align: left; padding-left: 8px; }
     td { padding: 10px 6px; text-align: center; border-top: 1px solid rgba(255,255,255,0.06); font-weight: 600; }
     tr.qualify td:first-child { border-left: 3px solid var(--gold); color: var(--gold); font-weight: 800; }
+
+    .awards-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 10px;
+      margin-bottom: 16px;
+    }
+    @media (min-width: 520px) {
+      .awards-grid { grid-template-columns: 1fr 1fr; }
+    }
+    .award-card {
+      background: linear-gradient(145deg, #21102c 0%, #110917 100%);
+      border: 1px solid var(--gold);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 0 18px rgba(255, 215, 0, 0.14);
+    }
+    .award-label {
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+    .award-winner {
+      font-family: 'Anton', sans-serif;
+      font-size: 1.35rem;
+      letter-spacing: 0.5px;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+    .award-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .info-banner {
+      background: rgba(255, 215, 0, 0.09);
+      border: 1px solid rgba(255, 215, 0, 0.4);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.75rem;
+      color: #ffe875;
+      margin-bottom: 14px;
+      line-height: 1.4;
+    }
+    .info-banner.complete {
+      background: rgba(46, 204, 113, 0.12);
+      border-color: rgba(46, 204, 113, 0.45);
+      color: #8ef5b8;
+    }
 
     .bracket-card {
       background: linear-gradient(135deg, #1b0d24 0%, #120918 100%);
@@ -213,7 +268,7 @@
       background: #120b18;
       border: 1px solid var(--red-neon);
       border-radius: 18px;
-      max-width: 520px;
+      max-width: 540px;
       margin: 10px auto 40px;
       padding: 18px;
       position: relative;
@@ -249,7 +304,7 @@
       gap: 10px;
       margin-top: 10px;
     }
-    .of-team-name { font-weight: 800; font-size: 1.05rem; }
+    .of-team-name { font-weight: 800; font-size: 1.05rem; word-break: break-word; }
     .of-big-score {
       font-family: 'Anton', sans-serif;
       font-size: 2.5rem;
@@ -349,15 +404,17 @@
 </header>
 
 <div class="tabs">
-  <button class="tab-btn active" onclick="switchTab('partite')">Partite</button>
-  <button class="tab-btn" onclick="switchTab('classifica')">Classifica</button>
-  <button class="tab-btn" onclick="switchTab('fasi-finali')">Fasi Finali</button>
-  <button class="tab-btn admin-only-tab" id="tab-setup-btn" style="display:none; border-color: var(--gold); color: var(--gold);" onclick="switchTab('setup')">⚙ Nuovo</button>
+  <button class="tab-btn active" data-tab="partite" onclick="switchTab('partite', this)">Partite</button>
+  <button class="tab-btn" data-tab="classifica" onclick="switchTab('classifica', this)">Classifica</button>
+  <button class="tab-btn" data-tab="marcatori" onclick="switchTab('marcatori', this)">Marcatori</button>
+  <button class="tab-btn" data-tab="fasi-finali" onclick="switchTab('fasi-finali', this)">Finali</button>
+  <button class="tab-btn admin-only-tab" id="tab-setup-btn" data-tab="setup" style="display:none; border-color: var(--gold); color: var(--gold);" onclick="switchTab('setup', this)">⚙ Nuovo</button>
 </div>
 
 <div class="container">
   <div id="tab-partite" class="section active"></div>
   <div id="tab-classifica" class="section"></div>
+  <div id="tab-marcatori" class="section"></div>
   <div id="tab-fasi-finali" class="section"></div>
 
   <div id="tab-setup" class="section">
@@ -412,19 +469,17 @@
     <div class="admin-panel">
       <div style="color:var(--gold); font-weight:800; font-size:0.8rem; margin-bottom:10px;">⚡ CONTROLLO LIVE ORGANIZZATORE</div>
 
+      <label>Modifica Nomi Squadre in Sfida</label>
+      <div style="display:grid; grid-template-columns: 1fr 1fr auto; gap:6px; margin-bottom:10px; align-items:start;">
+        <input type="text" id="admin-home-edit" placeholder="Squadra Casa" style="margin:0;">
+        <input type="text" id="admin-away-edit" placeholder="Squadra Ospite" style="margin:0;">
+        <button class="btn btn-gold btn-sm" style="padding:10px 12px;" onclick="saveMatchTeams()">Salva Nomi</button>
+      </div>
+
       <label>Orario / Etichetta Partita</label>
       <div style="display:flex; gap:6px; margin-bottom:10px;">
         <input type="text" id="admin-time-label" placeholder="Es. Ore 20:30" style="margin:0;">
         <button class="btn btn-dark btn-sm" onclick="saveMatchMeta()">Salva Orario</button>
-      </div>
-
-      <div id="admin-edit-teams-box" style="display:none; margin-bottom:10px;">
-        <label>Nomi Squadre (Fasi Finali)</label>
-        <div style="display:flex; gap:6px;">
-          <input type="text" id="admin-home-edit" style="margin:0;">
-          <input type="text" id="admin-away-edit" style="margin:0;">
-          <button class="btn btn-dark btn-sm" onclick="saveFinalTeams()">OK</button>
-        </div>
       </div>
 
       <label>Stato Partita & Cronometro (12 min)</label>
@@ -511,6 +566,11 @@
       isAdmin = false;
       document.body.classList.remove("admin-visible");
       document.getElementById("tab-setup-btn").style.display = "none";
+      const setupSec = document.getElementById("tab-setup");
+      if (setupSec && setupSec.classList.contains("active")) {
+        const defaultBtn = document.querySelector('.tab-btn[data-tab="partite"]');
+        switchTab("partite", defaultBtn);
+      }
       document.getElementById("auth-status").innerText = "Modalità Spettatore · Live";
       document.getElementById("auth-btn").innerText = "Accesso Staff";
       if (user) {
@@ -598,12 +658,20 @@
     const classEl = document.getElementById("tab-classifica");
     classEl.innerHTML = "";
     phases.forEach(phaseName => {
-      const teams = phaseName === "Girone B" ? currentData.teamsB : currentData.teamsA;
-      if (!teams || teams.length === 0) return;
+      const groupMatches = currentData.matches.filter(m => m.phase === phaseName);
+      const baseTeams = phaseName === "Girone B" ? (currentData.teamsB || []) : (currentData.teamsA || []);
+      const teamSet = new Set(baseTeams);
+      groupMatches.forEach(m => {
+        if (m.home) teamSet.add(m.home);
+        if (m.away) teamSet.add(m.away);
+      });
+      const teams = Array.from(teamSet).filter(Boolean);
+      if (teams.length === 0) return;
+
       const stats = {};
       teams.forEach(t => stats[t] = { name: t, pg: 0, v: 0, n: 0, p: 0, gf: 0, gs: 0, dr: 0, pt: 0 });
 
-      currentData.matches.filter(m => m.phase === phaseName && m.status !== "scheduled").forEach(m => {
+      groupMatches.filter(m => m.status !== "scheduled").forEach(m => {
         if (!stats[m.home] || !stats[m.away]) return;
         stats[m.home].pg++; stats[m.away].pg++;
         stats[m.home].gf += m.homeScore; stats[m.home].gs += m.awayScore;
@@ -629,6 +697,8 @@
       classEl.innerHTML += tableHTML;
     });
 
+    renderScorersAndAwards();
+
     const finalEl = document.getElementById("tab-fasi-finali");
     finalEl.innerHTML = `<div class="group-header">👑 Tabellone Fasi Finali</div>`;
     const finalMatches = currentData.matches.filter(m => m.isFinalPhase);
@@ -639,6 +709,152 @@
         ${buildMatchCardHTML(m, true)}
       </div>`;
     });
+  }
+
+  function renderScorersAndAwards() {
+    const el = document.getElementById("tab-marcatori");
+    if (!el || !currentData) return;
+
+    const allMatches = currentData.matches || [];
+    const totalMatches = allMatches.length;
+    const finishedMatchesCount = allMatches.filter(m => m.status === "finished").length;
+    const allFinished = totalMatches > 0 && finishedMatchesCount === totalMatches;
+
+    const scorersMap = {};
+    const keepersMap = {};
+
+    const ensureKeeper = (teamName) => {
+      if (!teamName) return null;
+      if (!keepersMap[teamName]) {
+        keepersMap[teamName] = { team: teamName, played: 0, goalsAgainst: 0 };
+      }
+      return keepersMap[teamName];
+    };
+
+    (currentData.teamsA || []).forEach(ensureKeeper);
+    (currentData.teamsB || []).forEach(ensureKeeper);
+
+    allMatches.forEach(m => {
+      if (!m.isFinalPhase) {
+        if (m.home) ensureKeeper(m.home);
+        if (m.away) ensureKeeper(m.away);
+      }
+
+      if (m.status !== "scheduled") {
+        if (m.home && keepersMap[m.home]) {
+          keepersMap[m.home].played += 1;
+          keepersMap[m.home].goalsAgainst += Number(m.awayScore || 0);
+        }
+        if (m.away && keepersMap[m.away]) {
+          keepersMap[m.away].played += 1;
+          keepersMap[m.away].goalsAgainst += Number(m.homeScore || 0);
+        }
+      }
+
+      (m.events || []).forEach(ev => {
+        if (ev.type === "goal") {
+          const playerName = (ev.player || "Giocatore").trim();
+          const teamName = ev.team === "home" ? m.home : m.away;
+          const key = `${playerName.toLowerCase()}__${(teamName || "").toLowerCase()}`;
+          if (!scorersMap[key]) {
+            scorersMap[key] = { player: playerName, team: teamName || "-", goals: 0 };
+          }
+          scorersMap[key].goals += 1;
+        }
+      });
+    });
+
+    const scorersSorted = Object.values(scorersMap).sort((a, b) => b.goals - a.goals || a.player.localeCompare(b.player));
+
+    let topScorerText = "Nessun gol registrato";
+    let topScorerSub = "Registra i gol nel tabellino live di ogni partita";
+    if (scorersSorted.length > 0) {
+      const maxGoals = scorersSorted[0].goals;
+      const topScorers = scorersSorted.filter(s => s.goals === maxGoals);
+      topScorerText = topScorers.map(s => s.player).join(" · ");
+      topScorerSub = `${maxGoals} ${maxGoals === 1 ? "gol" : "gol"} · ${topScorers.map(s => s.team).join(" / ")}`;
+    }
+
+    const keepersWithGames = Object.values(keepersMap)
+      .filter(k => k.played > 0)
+      .map(k => ({ ...k, avg: k.goalsAgainst / k.played }))
+      .sort((a, b) => a.goalsAgainst - b.goalsAgainst || a.avg - b.avg || b.team.localeCompare(a.team));
+
+    let bestKeeperText = "In attesa delle partite";
+    let bestKeeperSub = "Valutato in base ai minor gol subiti";
+    if (keepersWithGames.length > 0) {
+      const minConceded = keepersWithGames[0].goalsAgainst;
+      const bestKeepers = keepersWithGames.filter(k => k.goalsAgainst === minConceded);
+      bestKeeperText = bestKeepers.map(k => `Portiere ${k.team}`).join(" · ");
+      bestKeeperSub = `${minConceded} ${minConceded === 1 ? "gol subito" : "gol subiti"} in ${bestKeepers[0].played} ${bestKeepers[0].played === 1 ? "gara" : "gare"}`;
+    }
+
+    const bannerHTML = allFinished
+      ? `<div class="info-banner complete">✅ Tutte le partite (${finishedMatchesCount}/${totalMatches}) sono terminate: verdetti ufficiali di Capocannoniere e Miglior Portiere pronti!</div>`
+      : `<div class="info-banner">⏳ Partite terminate: <b>${finishedMatchesCount}/${totalMatches}</b>. I premi finali di <b>Capocannoniere</b> e <b>Miglior Portiere</b> (minor gol subiti) si aggiornano live e diventano definitivi al termine di tutte le partite.</div>`;
+
+    let scorersRowsHTML = "";
+    if (scorersSorted.length === 0) {
+      scorersRowsHTML = `<tr><td colspan="4" style="color:var(--text-muted); padding:16px;">Nessun gol ancora segnato nel torneo.</td></tr>`;
+    } else {
+      scorersRowsHTML = scorersSorted.map((s, idx) => {
+        const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `${idx + 1}`;
+        return `<tr class="${idx === 0 ? 'qualify' : ''}">
+          <td>${medal}</td>
+          <td style="font-weight:800;">${s.player}</td>
+          <td style="color:var(--text-muted);">${s.team}</td>
+          <td style="color:var(--gold); font-weight:800; font-size:0.95rem;">${s.goals}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    let keepersRowsHTML = "";
+    if (keepersWithGames.length === 0) {
+      keepersRowsHTML = `<tr><td colspan="4" style="color:var(--text-muted); padding:16px;">Nessuna partita avviata o terminata finora.</td></tr>`;
+    } else {
+      keepersRowsHTML = keepersWithGames.map((k, idx) => {
+        const isBest = k.goalsAgainst === keepersWithGames[0].goalsAgainst;
+        return `<tr class="${isBest ? 'qualify' : ''}">
+          <td>${idx + 1}</td>
+          <td style="font-weight:800;">Portiere · ${k.team}</td>
+          <td>${k.played}</td>
+          <td style="color:${isBest ? 'var(--gold)' : '#fff'}; font-weight:800;">${k.goalsAgainst}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    el.innerHTML = `
+      <div class="group-header">🏅 Premi Individuali & Marcatori</div>
+      ${bannerHTML}
+      <div class="awards-grid">
+        <div class="award-card">
+          <div class="award-label">⚽ Capocannoniere</div>
+          <div class="award-winner">${topScorerText}</div>
+          <div class="award-sub">${topScorerSub}</div>
+        </div>
+        <div class="award-card">
+          <div class="award-label">🧤 Miglior Portiere (Minor Gol Subiti)</div>
+          <div class="award-winner">${bestKeeperText}</div>
+          <div class="award-sub">${bestKeeperSub}</div>
+        </div>
+      </div>
+
+      <div class="group-header">🎯 Classifica Marcatori</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Giocatore</th><th>Squadra</th><th>Gol</th></tr></thead>
+          <tbody>${scorersRowsHTML}</tbody>
+        </table>
+      </div>
+
+      <div class="group-header">🧤 Gol Subiti per Squadra / Portiere</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Portiere / Squadra</th><th>PG</th><th>GS</th></tr></thead>
+          <tbody>${keepersRowsHTML}</tbody>
+        </table>
+      </div>
+    `;
   }
 
   function buildMatchCardHTML(m, compact = false) {
@@ -660,7 +876,7 @@
   window.openMatchModal = (id) => {
     selectedMatchId = id;
     document.getElementById("match-modal").classList.add("open");
-    renderMatchModal();
+    renderMatchModal(true);
   };
 
   window.closeMatchModal = () => {
@@ -668,7 +884,7 @@
     document.getElementById("match-modal").classList.remove("open");
   };
 
-  function renderMatchModal() {
+  function renderMatchModal(forceInputs = false) {
     const m = currentData.matches.find(x => x.id === selectedMatchId);
     if (!m) return;
 
@@ -682,15 +898,13 @@
     else if (m.status === "finished") document.getElementById("modal-status-badge").innerHTML = `<span class="status-pill status-finished">PARTITA TERMINATA</span>`;
     else document.getElementById("modal-status-badge").innerHTML = `<span class="status-pill status-scheduled">IN PROGRAMMA</span>`;
 
-    document.getElementById("admin-time-label").value = m.timeLabel || "";
-    const editTeamsBox = document.getElementById("admin-edit-teams-box");
-    if (m.isFinalPhase) {
-      editTeamsBox.style.display = "block";
-      document.getElementById("admin-home-edit").value = m.home;
-      document.getElementById("admin-away-edit").value = m.away;
-    } else {
-      editTeamsBox.style.display = "none";
-    }
+    const homeInput = document.getElementById("admin-home-edit");
+    const awayInput = document.getElementById("admin-away-edit");
+    const timeInput = document.getElementById("admin-time-label");
+
+    if (forceInputs || document.activeElement !== homeInput) homeInput.value = m.home || "";
+    if (forceInputs || document.activeElement !== awayInput) awayInput.value = m.away || "";
+    if (forceInputs || document.activeElement !== timeInput) timeInput.value = m.timeLabel || "";
 
     const tl = document.getElementById("modal-timeline");
     if (!m.events || m.events.length === 0) {
@@ -714,20 +928,59 @@
     const hasLive = currentData.matches.some(m => m.status === "live");
     if (hasLive) {
       renderAll();
-      if (selectedMatchId) renderMatchModal();
+      if (selectedMatchId) renderMatchModal(false);
     }
   }, 1000);
+
+  window.saveMatchTeams = async () => {
+    if (!isAdmin) return;
+    const m = currentData.matches.find(x => x.id === selectedMatchId);
+    if (!m) return;
+
+    const oldHome = m.home;
+    const oldAway = m.away;
+    const newHome = document.getElementById("admin-home-edit").value.trim() || oldHome;
+    const newAway = document.getElementById("admin-away-edit").value.trim() || oldAway;
+
+    m.home = newHome;
+    m.away = newAway;
+
+    if (!m.isFinalPhase) {
+      const targetListKey = m.phase === "Girone B" ? "teamsB" : "teamsA";
+      const list = Array.isArray(currentData[targetListKey]) ? [...currentData[targetListKey]] : [];
+
+      const replaceInList = (oldName, newName) => {
+        if (!oldName || oldName === newName) return;
+        const idx = list.indexOf(oldName);
+        if (idx !== -1) {
+          list[idx] = newName;
+        } else if (newName && !list.includes(newName)) {
+          list.push(newName);
+        }
+      };
+
+      replaceInList(oldHome, newHome);
+      replaceInList(oldAway, newAway);
+      currentData[targetListKey] = list;
+
+      currentData.matches.forEach(other => {
+        if (other.id !== m.id && other.phase === m.phase) {
+          if (other.home === oldHome) other.home = newHome;
+          if (other.away === oldHome) other.away = newHome;
+          if (other.home === oldAway) other.home = newAway;
+          if (other.away === oldAway) other.away = newAway;
+        }
+      });
+    }
+
+    await saveData();
+    renderAll();
+    renderMatchModal(true);
+  };
 
   window.saveMatchMeta = async () => {
     const m = currentData.matches.find(x => x.id === selectedMatchId);
     m.timeLabel = document.getElementById("admin-time-label").value;
-    await saveData();
-  };
-
-  window.saveFinalTeams = async () => {
-    const m = currentData.matches.find(x => x.id === selectedMatchId);
-    m.home = document.getElementById("admin-home-edit").value;
-    m.away = document.getElementById("admin-away-edit").value;
     await saveData();
   };
 
@@ -861,15 +1114,18 @@
 
     currentData = { name, format, teamsA, teamsB: format === "double_group" ? teamsB : [], matches };
     await saveData();
-    switchTab("partite");
+    const partiteBtn = document.querySelector('.tab-btn[data-tab="partite"]');
+    switchTab("partite", partiteBtn);
     alert("Nuovo torneo creato con successo!");
   };
 
-  window.switchTab = (tabName) => {
+  window.switchTab = (tabName, btnEl = null) => {
     document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-    document.getElementById("tab-" + tabName).classList.add("active");
-    event.target.classList.add("active");
+    const targetSec = document.getElementById("tab-" + tabName);
+    if (targetSec) targetSec.classList.add("active");
+    const targetBtn = btnEl || document.querySelector(`.tab-btn[data-tab="${tabName}"]`);
+    if (targetBtn) targetBtn.classList.add("active");
   };
 </script>
 </body>
