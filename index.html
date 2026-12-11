@@ -130,6 +130,7 @@
       margin-bottom: 10px;
       color: var(--text-muted);
       font-weight: 600;
+      gap: 6px;
     }
     .status-pill {
       padding: 3px 8px;
@@ -478,7 +479,7 @@
       <ul class="rules-list">
         <li>- Ogni squadra gioca con 4 giocatori di movimento e 1 portiere.</li>
         <li>- Le sostituzioni sono illimitate e si eseguono a partita in corso, il giocatore che deve entrare può entrare solo se il giocatore che dovrà sostituire è già uscito.</li>
-        <li>- Durata partita: 12 minuti.</li>
+        <li>- Durata partita: 12 minuti (15 minuti per la finalissima).</li>
         <li>- La rimessa laterale e dal fondo si batte con i piedi.</li>
         <li>- La rimessa laterale deve essere battuta entro 5 secondi e sulla linea in caso non venga eseguita anche solo una di queste due regole è valutato come controfallo.</li>
         <li>- Il portiere non può toccare la palla se l'ultimo tocco è stato di un suo compagno di squadra.</li>
@@ -555,7 +556,7 @@
         <button class="btn btn-dark btn-sm" onclick="saveMatchMeta()">Salva Orario</button>
       </div>
 
-      <label>Stato Partita & Cronometro (12 min)</label>
+      <label id="admin-duration-label">Stato Partita & Cronometro (12 min · Finale 15 min)</label>
       <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
         <button class="btn btn-dark btn-sm" onclick="setMatchStatus('scheduled')">In Programma</button>
         <button class="btn btn-sm" onclick="startMatchLive()">▶ Avvia / Riprendi Live</button>
@@ -563,8 +564,8 @@
         <button class="btn btn-dark btn-sm" style="color:#2ecc71;" onclick="setMatchStatus('finished')">✔ Termina</button>
       </div>
 
-      <label>Minuti di Recupero (oltre il 12')</label>
-      <div style="display:flex; gap:6px; margin-bottom:12px;">
+      <label>Minuti di Recupero (0' = fine automatica a tempo regolamentare)</label>
+      <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;">
         <button class="btn btn-dark btn-sm" onclick="setAddedTime(0)">0'</button>
         <button class="btn btn-dark btn-sm" onclick="setAddedTime(1)">+1'</button>
         <button class="btn btn-dark btn-sm" onclick="setAddedTime(2)">+2'</button>
@@ -627,6 +628,71 @@
   let isAdmin = false;
   let currentData = null;
   let selectedMatchId = null;
+  const autoFinishingMatchIds = new Set();
+
+  function getRegulationMinutes(m) {
+    return m && m.id === "fin" ? 15 : 12;
+  }
+
+  function getElapsedSeconds(m) {
+    let totalSec = Number(m.elapsedSec || 0);
+    if (m.status === "live" && m.startedAt) {
+      totalSec += Math.max(0, Math.floor((Date.now() - m.startedAt) / 1000));
+    }
+    return totalSec;
+  }
+
+  async function finalizeMatchAutomatically(m) {
+    if (!m || m.status === "finished") return;
+    const regMins = getRegulationMinutes(m);
+    const addedMins = Number(m.addedTime || 0);
+    const endSec = (regMins + addedMins) * 60;
+
+    if (m.startedAt) {
+      const accrued = (m.elapsedSec || 0) + Math.max(0, Math.floor((Date.now() - m.startedAt) / 1000));
+      m.elapsedSec = Math.min(accrued, endSec);
+      m.startedAt = null;
+    } else if ((m.elapsedSec || 0) > endSec) {
+      m.elapsedSec = endSec;
+    }
+    m.status = "finished";
+
+    if (isAdmin && !autoFinishingMatchIds.has(m.id)) {
+      autoFinishingMatchIds.add(m.id);
+      try {
+        await saveData();
+      } finally {
+        autoFinishingMatchIds.delete(m.id);
+      }
+    }
+  }
+
+  async function checkAutoFinishMatches() {
+    if (!currentData || !Array.isArray(currentData.matches)) return;
+    let changed = false;
+
+    for (const m of currentData.matches) {
+      if (m.status !== "live") continue;
+      const regMins = getRegulationMinutes(m);
+      const addedMins = Number(m.addedTime || 0);
+      const elapsedSec = getElapsedSeconds(m);
+      const regSec = regMins * 60;
+      const totalAllowedSec = (regMins + addedMins) * 60;
+
+      if (addedMins === 0 && elapsedSec >= regSec) {
+        await finalizeMatchAutomatically(m);
+        changed = true;
+      } else if (addedMins > 0 && elapsedSec >= totalAllowedSec) {
+        await finalizeMatchAutomatically(m);
+        changed = true;
+      }
+    }
+
+    if (changed) {
+      renderAll();
+      if (selectedMatchId) renderMatchModal(false);
+    }
+  }
 
   onAuthStateChanged(auth, (user) => {
     if (user && user.email === ADMIN_EMAIL) {
@@ -635,6 +701,7 @@
       document.getElementById("tab-setup-btn").style.display = "block";
       document.getElementById("auth-status").innerHTML = "⚡ Staff: <b>" + user.email + "</b>";
       document.getElementById("auth-btn").innerText = "Esci";
+      checkAutoFinishMatches();
     } else {
       isAdmin = false;
       document.body.classList.remove("admin-visible");
@@ -678,7 +745,8 @@
       };
     }
     renderAll();
-    if (selectedMatchId) renderMatchModal();
+    if (selectedMatchId) renderMatchModal(false);
+    checkAutoFinishMatches();
   });
 
   async function saveData() {
@@ -687,28 +755,44 @@
   }
 
   function getMatchTimeDisplay(m) {
+    const regMins = getRegulationMinutes(m);
+    const addedMins = Number(m.addedTime || 0);
     if (m.status === "scheduled") return m.timeLabel || "In programma";
     if (m.status === "finished") return "FINITA";
-    let totalSec = m.elapsedSec || 0;
-    if (m.startedAt) {
-      totalSec += Math.floor((Date.now() - m.startedAt) / 1000);
-    }
+
+    const totalSec = getElapsedSeconds(m);
     const mins = Math.floor(totalSec / 60);
     const secs = totalSec % 60;
     const mm = String(mins).padStart(2, "0");
     const ss = String(secs).padStart(2, "0");
-    if (mins >= 12) {
-      const extra = m.addedTime > 0 ? ` (+${m.addedTime}')` : "";
-      return `12:00${extra} · ${mm}:${ss}`;
+    const extraLabel = addedMins > 0 ? ` (+${addedMins}')` : "";
+
+    if (totalSec >= regMins * 60) {
+      return `${regMins}:00${extraLabel} · ${mm}:${ss}`;
     }
-    return `${mm}:${ss} / 12'`;
+    return `${mm}:${ss} / ${regMins}'${extraLabel}`;
+  }
+
+  function getMatchStatusPillHTML(m) {
+    const regMins = getRegulationMinutes(m);
+    const addedMins = Number(m.addedTime || 0);
+    if (m.status === "scheduled") {
+      return `<span class="status-pill status-scheduled">${m.timeLabel || 'In programma'}</span>`;
+    }
+    if (m.status === "finished") {
+      return `<span class="status-pill status-finished">FINITA</span>`;
+    }
+    const totalSec = getElapsedSeconds(m);
+    const isInStoppage = totalSec >= regMins * 60 && addedMins > 0;
+    const label = isInStoppage ? `RECUPERO +${addedMins}'` : "LIVE";
+    return `<span class="status-pill status-live">● ${label} · ${getMatchTimeDisplay(m)}</span>`;
   }
 
   function getCurrentMinuteNumber(m) {
-    let totalSec = m.elapsedSec || 0;
-    if (m.startedAt) totalSec += Math.floor((Date.now() - m.startedAt) / 1000);
+    const regMins = getRegulationMinutes(m);
+    const totalSec = getElapsedSeconds(m);
     const mins = Math.floor(totalSec / 60) + 1;
-    if (mins > 12) return `12+${mins - 12}'`;
+    if (mins > regMins) return `${regMins}+${mins - regMins}'`;
     return `${mins}'`;
   }
 
@@ -778,7 +862,7 @@
     finalMatches.forEach(m => {
       const isGold = m.id === "fin";
       finalEl.innerHTML += `<div class="bracket-card ${isGold ? 'final-gold' : ''}">
-        <div class="bracket-title">${isGold ? '🏆 ' : ''}${m.phase}</div>
+        <div class="bracket-title">${isGold ? '🏆 ' : ''}${m.phase} (${getRegulationMinutes(m)}')</div>
         ${buildMatchCardHTML(m, true)}
       </div>`;
     });
@@ -931,13 +1015,11 @@
   }
 
   function buildMatchCardHTML(m, compact = false) {
-    let pill = `<span class="status-pill status-scheduled">${m.timeLabel || 'In programma'}</span>`;
-    if (m.status === "live") pill = `<span class="status-pill status-live">● LIVE · ${getMatchTimeDisplay(m)}</span>`;
-    if (m.status === "finished") pill = `<span class="status-pill status-finished">FINITA</span>`;
-
+    const regMins = getRegulationMinutes(m);
+    const pill = getMatchStatusPillHTML(m);
     const scoreText = m.status === "scheduled" ? "VS" : `${m.homeScore} - ${m.awayScore}`;
     return `<div class="match-card" style="${compact ? 'margin-bottom:0;' : ''}" onclick="openMatchModal('${m.id}')">
-      <div class="match-top"><span>${m.phase}</span>${pill}</div>
+      <div class="match-top"><span>${m.phase} · ${regMins}'</span>${pill}</div>
       <div class="match-teams">
         <div class="team-home">${m.home}</div>
         <div class="score-box">${scoreText}</div>
@@ -961,15 +1043,25 @@
     const m = currentData.matches.find(x => x.id === selectedMatchId);
     if (!m) return;
 
-    document.getElementById("modal-phase").innerText = m.phase;
+    const regMins = getRegulationMinutes(m);
+    const addedMins = Number(m.addedTime || 0);
+    document.getElementById("modal-phase").innerText = `${m.phase} · Durata ${regMins}'`;
+    document.getElementById("admin-duration-label").innerText = `Stato Partita & Cronometro (${regMins} min)`;
     document.getElementById("modal-home-name").innerText = m.home;
     document.getElementById("modal-away-name").innerText = m.away;
     document.getElementById("modal-score").innerText = `${m.homeScore} - ${m.awayScore}`;
     document.getElementById("modal-timer").innerText = getMatchTimeDisplay(m);
 
-    if (m.status === "live") document.getElementById("modal-status-badge").innerHTML = `<span class="status-pill status-live">● PARTITA IN CORSO</span>`;
-    else if (m.status === "finished") document.getElementById("modal-status-badge").innerHTML = `<span class="status-pill status-finished">PARTITA TERMINATA</span>`;
-    else document.getElementById("modal-status-badge").innerHTML = `<span class="status-pill status-scheduled">IN PROGRAMMA</span>`;
+    if (m.status === "live") {
+      const isStoppage = getElapsedSeconds(m) >= regMins * 60 && addedMins > 0;
+      document.getElementById("modal-status-badge").innerHTML = isStoppage
+        ? `<span class="status-pill status-live">● RECUPERO +${addedMins}' IN CORSO</span>`
+        : `<span class="status-pill status-live">● PARTITA IN CORSO (${regMins}')</span>`;
+    } else if (m.status === "finished") {
+      document.getElementById("modal-status-badge").innerHTML = `<span class="status-pill status-finished">PARTITA TERMINATA</span>`;
+    } else {
+      document.getElementById("modal-status-badge").innerHTML = `<span class="status-pill status-scheduled">IN PROGRAMMA</span>`;
+    }
 
     const homeInput = document.getElementById("admin-home-edit");
     const awayInput = document.getElementById("admin-away-edit");
@@ -996,8 +1088,9 @@
     }
   }
 
-  setInterval(() => {
+  setInterval(async () => {
     if (!currentData) return;
+    await checkAutoFinishMatches();
     const hasLive = currentData.matches.some(m => m.status === "live");
     if (hasLive) {
       renderAll();
@@ -1060,8 +1153,12 @@
   window.setMatchStatus = async (st) => {
     const m = currentData.matches.find(x => x.id === selectedMatchId);
     if (m.startedAt) {
-      m.elapsedSec = (m.elapsedSec || 0) + Math.floor((Date.now() - m.startedAt) / 1000);
+      m.elapsedSec = (m.elapsedSec || 0) + Math.max(0, Math.floor((Date.now() - m.startedAt) / 1000));
       m.startedAt = null;
+    }
+    if (st === "scheduled") {
+      m.elapsedSec = 0;
+      m.addedTime = 0;
     }
     m.status = st;
     await saveData();
@@ -1069,6 +1166,15 @@
 
   window.startMatchLive = async () => {
     const m = currentData.matches.find(x => x.id === selectedMatchId);
+    const regSec = getRegulationMinutes(m) * 60;
+    const totalSec = (m.elapsedSec || 0) + (Number(m.addedTime || 0) * 60);
+    if (m.status === "finished" || (m.elapsedSec || 0) >= totalSec) {
+      m.elapsedSec = 0;
+      m.addedTime = 0;
+    }
+    if ((m.elapsedSec || 0) >= regSec && Number(m.addedTime || 0) === 0) {
+      m.elapsedSec = 0;
+    }
     m.status = "live";
     if (!m.startedAt) m.startedAt = Date.now();
     await saveData();
@@ -1077,7 +1183,7 @@
   window.pauseMatchLive = async () => {
     const m = currentData.matches.find(x => x.id === selectedMatchId);
     if (m.startedAt) {
-      m.elapsedSec = (m.elapsedSec || 0) + Math.floor((Date.now() - m.startedAt) / 1000);
+      m.elapsedSec = (m.elapsedSec || 0) + Math.max(0, Math.floor((Date.now() - m.startedAt) / 1000));
       m.startedAt = null;
     }
     await saveData();
@@ -1085,8 +1191,27 @@
 
   window.setAddedTime = async (mins) => {
     const m = currentData.matches.find(x => x.id === selectedMatchId);
+    const regSec = getRegulationMinutes(m) * 60;
+    const currentElapsed = getElapsedSeconds(m);
+
     m.addedTime = mins;
+
+    if (mins === 0) {
+      if (m.status === "live" && currentElapsed >= regSec) {
+        await finalizeMatchAutomatically(m);
+        return;
+      }
+    } else if (m.status === "finished" || currentElapsed >= regSec) {
+      m.status = "live";
+      if (!m.startedAt) {
+        m.elapsedSec = Math.max(currentElapsed, regSec);
+        m.startedAt = Date.now();
+      }
+    }
+
     await saveData();
+    renderAll();
+    renderMatchModal(false);
   };
 
   window.addMatchEvent = async () => {
