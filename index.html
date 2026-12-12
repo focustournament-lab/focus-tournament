@@ -613,7 +613,7 @@
         <button class="btn btn-dark btn-sm" onclick="setAddedTime(4)">+4'</button>
       </div>
 
-      <label>Aggiungi Evento (Gol / Cartellino)</label>
+      <label>Aggiungi Evento (Gol / Autogol / Cartellino)</label>
       <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px;">
         <select id="ev-team">
           <option value="home">Squadra Casa</option>
@@ -621,6 +621,7 @@
         </select>
         <select id="ev-type">
           <option value="goal">⚽ Gol</option>
+          <option value="owngoal">🤦‍♂️ Autogol</option>
           <option value="yellow">🟨 Ammonizione</option>
           <option value="red">🟥 Espulsione</option>
         </select>
@@ -1187,6 +1188,13 @@
     document.getElementById("match-modal").classList.remove("open");
   };
 
+  function formatEventText(ev, delBtn) {
+    if (ev.type === "owngoal") return `🤦‍♂️ Autogol (${ev.player}) ${delBtn}`;
+    if (ev.type === "yellow") return `🟨 ${ev.player} ${delBtn}`;
+    if (ev.type === "red") return `🟥 ${ev.player} ${delBtn}`;
+    return `⚽ ${ev.player} ${delBtn}`;
+  }
+
   function renderMatchModal(forceInputs = false) {
     const m = currentData.matches.find(x => x.id === selectedMatchId);
     if (!m) return;
@@ -1259,9 +1267,8 @@
       tl.innerHTML = `<div style="text-align:center; color:var(--text-muted); font-size:0.8rem; padding:20px 0;">Nessun evento registrato</div>`;
     } else {
       tl.innerHTML = m.events.map((ev, idx) => {
-        const icon = ev.type === "goal" ? "⚽" : ev.type === "yellow" ? "🟨" : "🟥";
         const delBtn = isAdmin ? `<span onclick="deleteEvent(${idx})" style="color:#ff4d4d; cursor:pointer; margin-left:6px;">[x]</span>` : "";
-        const content = `${icon} ${ev.player} ${delBtn}`;
+        const content = formatEventText(ev, delBtn);
         return `<div class="event-row">
           <div class="event-home">${ev.team === "home" ? content : ""}</div>
           <div class="event-min">${ev.minute}</div>
@@ -1423,6 +1430,10 @@
       if (team === "home") m.homeScore++;
       else m.awayScore++;
       if (m.status === "scheduled") m.status = "live";
+    } else if (type === "owngoal") {
+      if (team === "home") m.awayScore++;
+      else m.homeScore++;
+      if (m.status === "scheduled") m.status = "live";
     }
     document.getElementById("ev-player").value = "";
     document.getElementById("ev-minute").value = "";
@@ -1435,6 +1446,9 @@
     if (ev.type === "goal") {
       if (ev.team === "home" && m.homeScore > 0) m.homeScore--;
       if (ev.team === "away" && m.awayScore > 0) m.awayScore--;
+    } else if (ev.type === "owngoal") {
+      if (ev.team === "home" && m.awayScore > 0) m.awayScore--;
+      if (ev.team === "away" && m.homeScore > 0) m.homeScore--;
     }
     m.events.splice(idx, 1);
     await saveData();
