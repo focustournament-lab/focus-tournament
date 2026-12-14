@@ -185,24 +185,30 @@
       margin-bottom: 16px;
       display: grid;
       grid-template-columns: 1fr;
-      gap: 8px;
+      gap: 10px;
     }
-    .team-item-row {
+    .team-card-box {
       background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 10px;
-      padding: 10px 12px;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .team-card-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
     .team-item-info {
       display: flex;
       align-items: center;
       gap: 10px;
       font-weight: 800;
-      font-size: 0.9rem;
+      font-size: 1rem;
+      color: #fff;
     }
     .team-num-badge {
       background: rgba(217, 4, 41, 0.25);
@@ -218,29 +224,48 @@
       justify-content: center;
       flex-shrink: 0;
     }
-    .team-edit-box {
+    .roster-vertical-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .roster-vertical-list li {
+      background: rgba(9, 6, 12, 0.65);
+      border-left: 2px solid var(--red-neon);
+      padding: 6px 10px;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #f3ecf8;
+    }
+    .roster-empty {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-style: italic;
+      padding: 4px 2px;
+    }
+    .team-staff-editor {
       display: none;
-      margin-top: 8px;
+      margin-top: 10px;
       padding-top: 10px;
       border-top: 1px dashed rgba(255, 215, 0, 0.45);
-      gap: 6px;
-      align-items: center;
     }
-    .admin-visible .team-edit-box {
-      display: flex;
+    .admin-visible .team-staff-editor {
+      display: block;
     }
 
     .table-wrap {
       background: var(--bg-card);
       border: 1px solid var(--border-neon);
       border-radius: 14px;
-      overflow: hidden;
+      overflow-x: auto;
       margin-bottom: 18px;
     }
-    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
-    th { background: rgba(217, 4, 41, 0.25); color: #fff; padding: 10px 6px; font-weight: 800; text-align: center; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+    th { background: rgba(217, 4, 41, 0.25); color: #fff; padding: 10px 5px; font-weight: 800; text-align: center; }
     th:nth-child(2), td:nth-child(2) { text-align: left; padding-left: 8px; }
-    td { padding: 10px 6px; text-align: center; border-top: 1px solid rgba(255,255,255,0.06); font-weight: 600; }
+    td { padding: 10px 5px; text-align: center; border-top: 1px solid rgba(255,255,255,0.06); font-weight: 600; }
     tr.qualify td:first-child { border-left: 3px solid var(--gold); color: var(--gold); font-weight: 800; }
 
     .awards-grid {
@@ -458,7 +483,7 @@
     }
     .event-row {
       display: grid;
-      grid-template-columns: 1fr 44px 1fr;
+      grid-template-columns: 1fr 48px 1fr;
       align-items: center;
       margin-bottom: 14px;
       font-size: 0.82rem;
@@ -595,13 +620,13 @@
       </select>
 
       <div id="input-group-a">
-        <label id="label-group-a">Squadre Girone A (una per riga)</label>
-        <textarea id="setup-teams-a" rows="4" placeholder="Squadra 1&#10;Squadra 2&#10;Squadra 3"></textarea>
+        <label id="label-group-a">Squadre Girone A (una per riga; opzionale: "Squadra: Giocatore 1, Giocatore 2")</label>
+        <textarea id="setup-teams-a" rows="5" placeholder="Squadra 1: Rossi, Bianchi, Verdi&#10;Squadra 2: Neri, Esposito&#10;Squadra 3"></textarea>
       </div>
 
       <div id="input-group-b">
-        <label>Squadre Girone B (una per riga)</label>
-        <textarea id="setup-teams-b" rows="4" placeholder="Squadra 4&#10;Squadra 5&#10;Squadra 6"></textarea>
+        <label>Squadre Girone B (una per riga; opzionale: "Squadra: Giocatore 1, Giocatore 2")</label>
+        <textarea id="setup-teams-b" rows="5" placeholder="Squadra 4: Conti, Romano&#10;Squadra 5: Gallo, Greco&#10;Squadra 6"></textarea>
       </div>
 
       <button class="btn btn-gold" style="width:100%;" onclick="createNewTournament()">Genera Calendario e Avvia Torneo</button>
@@ -629,13 +654,6 @@
 
     <div class="admin-panel">
       <div style="color:var(--gold); font-weight:800; font-size:0.8rem; margin-bottom:10px;">⚡ CONTROLLO LIVE ORGANIZZATORE</div>
-
-      <label>Modifica Nomi Squadre in Sfida</label>
-      <div style="display:grid; grid-template-columns: 1fr 1fr auto; gap:6px; margin-bottom:10px; align-items:start;">
-        <input type="text" id="admin-home-edit" placeholder="Squadra Casa" style="margin:0;">
-        <input type="text" id="admin-away-edit" placeholder="Squadra Ospite" style="margin:0;">
-        <button class="btn btn-gold btn-sm" style="padding:10px 12px;" onclick="saveMatchTeams()">Salva Nomi</button>
-      </div>
 
       <label>Orario / Etichetta Partita</label>
       <div style="display:flex; gap:6px; margin-bottom:10px;">
@@ -670,7 +688,7 @@
 
       <label>Aggiungi Evento (Gol / Autogol / Cartellino)</label>
       <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px;">
-        <select id="ev-team">
+        <select id="ev-team" onchange="populateModalPlayerSelect()">
           <option value="home">Squadra Casa</option>
           <option value="away">Squadra Ospite</option>
         </select>
@@ -682,8 +700,8 @@
         </select>
       </div>
       <div style="display:grid; grid-template-columns: 2fr 1fr; gap:6px;">
-        <input type="text" id="ev-player" placeholder="Nome giocatore (es. Rossi)">
-        <input type="text" id="ev-minute" placeholder="Min (es. 8')">
+        <select id="ev-player"></select>
+        <select id="ev-minute"></select>
       </div>
       <button class="btn btn-gold" style="width:100%;" onclick="addMatchEvent()">+ Registra Evento</button>
 
@@ -730,6 +748,34 @@
   const autoFinishingMatchIds = new Set();
   const notifiedAutoFinishIds = new Set();
   let lastAlertText = "";
+
+  function populateMinuteOptions() {
+    const sel = document.getElementById("ev-minute");
+    if (!sel) return;
+    let html = `<option value="auto">Auto (cronometro)</option>`;
+    for (let i = 1; i <= 19; i++) {
+      html += `<option value="${i}'">${i}'</option>`;
+    }
+    sel.innerHTML = html;
+  }
+  populateMinuteOptions();
+
+  function normalizeTournamentData(raw) {
+    const data = {
+      name: raw.name || "TORNEO CALCIO A 5",
+      format: raw.format || "double_group",
+      teamsA: Array.isArray(raw.teamsA) ? [...raw.teamsA] : [],
+      teamsB: Array.isArray(raw.teamsB) ? [...raw.teamsB] : [],
+      rosters: raw.rosters && typeof raw.rosters === "object" ? { ...raw.rosters } : {},
+      matches: Array.isArray(raw.matches) ? raw.matches : []
+    };
+    [...data.teamsA, ...data.teamsB].forEach(teamName => {
+      if (teamName && !Array.isArray(data.rosters[teamName])) {
+        data.rosters[teamName] = [];
+      }
+    });
+    return data;
+  }
 
   function playEndWhistleBeep() {
     try {
@@ -864,13 +910,14 @@
 
   onSnapshot(tournamentRef, (snap) => {
     if (snap.exists()) {
-      currentData = snap.data();
+      currentData = normalizeTournamentData(snap.data());
     } else {
-      currentData = {
+      currentData = normalizeTournamentData({
         name: "TORNEO CALCIO A 5",
         format: "double_group",
         teamsA: ["Squadra A1", "Squadra A2", "Squadra A3"],
         teamsB: ["Squadra B1", "Squadra B2", "Squadra B3"],
+        rosters: {},
         matches: [
           { id: "m1", phase: "Girone A", home: "Squadra A1", away: "Squadra A2", homeScore: 0, awayScore: 0, status: "scheduled", timeLabel: "In programma", elapsedSec: 0, startedAt: null, addedTime: 0, penaltiesNote: "", events: [] },
           { id: "m2", phase: "Girone B", home: "Squadra B1", away: "Squadra B2", homeScore: 0, awayScore: 0, status: "scheduled", timeLabel: "In programma", elapsedSec: 0, startedAt: null, addedTime: 0, penaltiesNote: "", events: [] },
@@ -879,7 +926,7 @@
           { id: "f34", phase: "Finale 3°/4° Posto", isFinalPhase: true, home: "Perdente SF1", away: "Perdente SF2", homeScore: 0, awayScore: 0, status: "scheduled", timeLabel: "Finale 3°/4°", elapsedSec: 0, startedAt: null, addedTime: 0, penaltiesNote: "", events: [] },
           { id: "fin", phase: "FINALISSIMA", isFinalPhase: true, home: "Vincente SF1", away: "Vincente SF2", homeScore: 0, awayScore: 0, status: "scheduled", timeLabel: "Finale", elapsedSec: 0, startedAt: null, addedTime: 0, penaltiesNote: "", events: [] }
         ]
-      };
+      });
     }
     renderAll();
     if (selectedMatchId) renderMatchModal(false);
@@ -891,41 +938,42 @@
     await setDoc(tournamentRef, currentData);
   }
 
-  function renameTeamEverywhere(phaseName, oldName, newName) {
-    const cleanNew = (newName || "").trim();
-    if (!oldName || !cleanNew || oldName === cleanNew) return;
-
-    const targetListKey = phaseName === "Girone B" ? "teamsB" : "teamsA";
-    const list = Array.isArray(currentData[targetListKey]) ? [...currentData[targetListKey]] : [];
-    const idx = list.indexOf(oldName);
-    if (idx !== -1) {
-      list[idx] = cleanNew;
-    } else if (!list.includes(cleanNew)) {
-      list.push(cleanNew);
-    }
-    currentData[targetListKey] = list;
-
-    currentData.matches.forEach(m => {
-      if (!m.isFinalPhase && m.phase === phaseName) {
-        if (m.home === oldName) m.home = cleanNew;
-        if (m.away === oldName) m.away = cleanNew;
-      }
-    });
-  }
-
-  window.renameTeamFromTab = async (phaseName, teamIdx, inputId) => {
+  window.saveTeamAndRoster = async (phaseName, teamIdx, nameInputId, rosterTextareaId) => {
     if (!isAdmin || !currentData) return;
     const targetListKey = phaseName === "Girone B" ? "teamsB" : "teamsA";
-    const list = Array.isArray(currentData[targetListKey]) ? currentData[targetListKey] : [];
+    const list = Array.isArray(currentData[targetListKey]) ? [...currentData[targetListKey]] : [];
     const oldName = list[teamIdx];
-    const inputEl = document.getElementById(inputId);
-    const newName = inputEl ? inputEl.value.trim() : "";
-    if (!oldName || !newName || oldName === newName) return;
+    if (!oldName) return;
 
-    renameTeamEverywhere(phaseName, oldName, newName);
+    const nameInput = document.getElementById(nameInputId);
+    const rosterTextarea = document.getElementById(rosterTextareaId);
+    const newName = (nameInput ? nameInput.value.trim() : "") || oldName;
+    const players = (rosterTextarea ? rosterTextarea.value : "")
+      .split("\n")
+      .map(p => p.trim())
+      .filter(Boolean);
+
+    const existingRoster = Array.isArray(currentData.rosters[oldName]) ? currentData.rosters[oldName] : [];
+    const finalRoster = players.length > 0 ? players : existingRoster;
+
+    if (newName !== oldName) {
+      list[teamIdx] = newName;
+      currentData[targetListKey] = list;
+      delete currentData.rosters[oldName];
+
+      currentData.matches.forEach(m => {
+        if (!m.isFinalPhase && m.phase === phaseName) {
+          if (m.home === oldName) m.home = newName;
+          if (m.away === oldName) m.away = newName;
+        }
+      });
+    }
+
+    currentData.rosters[newName] = finalRoster;
+
     await saveData();
     renderAll();
-    alert("Nome squadra aggiornato!");
+    alert("Squadra e rosa salvate!");
   };
 
   function getMatchTimeDisplay(m) {
@@ -1060,16 +1108,16 @@
     const teamsEl = document.getElementById("tab-squadre");
     if (!teamsEl || !currentData) return;
 
-    const activeInputs = {};
-    teamsEl.querySelectorAll("input[data-team-input='1']").forEach(inp => {
-      if (document.activeElement === inp) activeInputs[inp.id] = inp.value;
+    const focusedValues = {};
+    teamsEl.querySelectorAll("[data-keep-focus='1']").forEach(el => {
+      if (document.activeElement === el) focusedValues[el.id] = el.value;
     });
 
-    let html = `<div class="group-header">🛡️ Squadre Partecipanti</div>`;
+    let html = `<div class="group-header">🛡️ Squadre e Rose</div>`;
     if (!isAdmin) {
-      html += `<div class="info-banner" style="margin-bottom:14px;">Elenco ufficiale delle squadre iscritte al torneo. La modifica dei nomi è riservata allo Staff.</div>`;
+      html += `<div class="info-banner" style="margin-bottom:14px;">Elenco delle squadre e dei rispettivi calciatori. La modifica di nomi e rose è riservata allo Staff.</div>`;
     } else {
-      html += `<div class="info-banner complete" style="margin-bottom:14px;">⚡ Modalità Staff attiva: puoi rinominare ogni squadra qui sotto; il cambio si aggiorna in tutto il torneo.</div>`;
+      html += `<div class="info-banner complete" style="margin-bottom:14px;">⚡ Modalità Staff attiva: modifica nome squadra e giocatori (uno per riga), poi premi <b>Salva Squadra e Rosa</b>.</div>`;
     }
 
     phases.forEach(phaseName => {
@@ -1079,16 +1127,31 @@
 
       html += `<div class="group-header">⚽ ${phaseName} (${list.length})</div><div class="teams-list-card">`;
       list.forEach((teamName, idx) => {
-        const inputId = `rename-${listKey}-${idx}`;
-        const safeVal = (activeInputs[inputId] !== undefined ? activeInputs[inputId] : teamName).replace(/"/g, "&quot;");
-        html += `<div class="team-item-row" style="flex-direction:column; align-items:stretch;">
-          <div class="team-item-info">
-            <span class="team-num-badge">${idx + 1}</span>
-            <span>${teamName}</span>
+        const players = Array.isArray(currentData.rosters[teamName]) ? currentData.rosters[teamName] : [];
+        const nameInputId = `team-name-${listKey}-${idx}`;
+        const rosterAreaId = `team-roster-${listKey}-${idx}`;
+        const safeNameVal = (focusedValues[nameInputId] !== undefined ? focusedValues[nameInputId] : teamName).replace(/"/g, "&quot;");
+        const rosterTextVal = focusedValues[rosterAreaId] !== undefined ? focusedValues[rosterAreaId] : players.join("\n");
+
+        const rosterListHTML = players.length > 0
+          ? `<ul class="roster-vertical-list">${players.map(p => `<li>${p}</li>`).join("")}</ul>`
+          : `<div class="roster-empty">Nessun calciatore inserito</div>`;
+
+        html += `<div class="team-card-box">
+          <div class="team-card-header">
+            <div class="team-item-info">
+              <span class="team-num-badge">${idx + 1}</span>
+              <span>${teamName}</span>
+            </div>
+            <span style="font-size:0.7rem; color:var(--text-muted); font-weight:700;">${players.length} gioc.</span>
           </div>
-          <div class="team-edit-box">
-            <input type="text" id="${inputId}" data-team-input="1" value="${safeVal}" placeholder="Nuovo nome squadra" style="margin:0; flex:1;">
-            <button class="btn btn-gold btn-sm" onclick="renameTeamFromTab('${phaseName}', ${idx}, '${inputId}')">Salva</button>
+          ${rosterListHTML}
+          <div class="team-staff-editor">
+            <label>Nome Squadra</label>
+            <input type="text" id="${nameInputId}" data-keep-focus="1" value="${safeNameVal}" placeholder="Nome squadra">
+            <label>Giocatori (uno sotto l'altro, uno per riga)</label>
+            <textarea id="${rosterAreaId}" data-keep-focus="1" rows="4" placeholder="Giocatore 1&#10;Giocatore 2&#10;Giocatore 3">${rosterTextVal}</textarea>
+            <button class="btn btn-gold btn-sm" style="width:100%;" onclick="saveTeamAndRoster('${phaseName}', ${idx}, '${nameInputId}', '${rosterAreaId}')">Salva Squadra e Rosa</button>
           </div>
         </div>`;
       });
@@ -1125,11 +1188,11 @@
 
       let tableHTML = `<div class="group-header">🏆 Classifica ${phaseName}</div>
         <div class="table-wrap"><table>
-          <thead><tr><th>#</th><th>Squadra</th><th>PG</th><th>DR</th><th>GF</th><th>PT</th></tr></thead><tbody>`;
+          <thead><tr><th>#</th><th>Squadra</th><th>PG</th><th>GF</th><th>GS</th><th>DR</th><th>PT</th></tr></thead><tbody>`;
       sorted.forEach((row, idx) => {
         const qual = (currentData.format === "double_group" && idx < 2) || (currentData.format === "single_group" && idx < 4);
         tableHTML += `<tr class="${qual ? 'qualify' : ''}">
-          <td>${idx + 1}</td><td>${row.name}</td><td>${row.pg}</td><td>${row.dr > 0 ? '+' + row.dr : row.dr}</td><td>${row.gf}</td><td style="color:#fff;font-weight:800;">${row.pt}</td>
+          <td>${idx + 1}</td><td>${row.name}</td><td>${row.pg}</td><td>${row.gf}</td><td>${row.gs}</td><td>${row.dr > 0 ? '+' + row.dr : row.dr}</td><td style="color:#fff;font-weight:800;">${row.pt}</td>
         </tr>`;
       });
       tableHTML += `</tbody></table></div>`;
@@ -1315,9 +1378,32 @@
     </div>`;
   }
 
+  window.populateModalPlayerSelect = () => {
+    const playerSel = document.getElementById("ev-player");
+    const teamSel = document.getElementById("ev-team");
+    if (!playerSel || !teamSel || !currentData || !selectedMatchId) return;
+
+    const m = currentData.matches.find(x => x.id === selectedMatchId);
+    if (!m) return;
+
+    const chosenTeamName = teamSel.value === "away" ? m.away : m.home;
+    const roster = Array.isArray(currentData.rosters[chosenTeamName]) ? currentData.rosters[chosenTeamName] : [];
+
+    if (roster.length === 0) {
+      playerSel.innerHTML = `<option value="Giocatore">Giocatore (nessuno in rosa)</option>`;
+    } else {
+      playerSel.innerHTML = roster.map(p => {
+        const escaped = p.replace(/"/g, "&quot;");
+        return `<option value="${escaped}">${p}</option>`;
+      }).join("");
+    }
+  };
+
   window.openMatchModal = (id) => {
     selectedMatchId = id;
     lastAlertText = "";
+    document.getElementById("ev-team").value = "home";
+    document.getElementById("ev-minute").value = "auto";
     document.getElementById("match-modal").classList.add("open");
     renderMatchModal(true);
   };
@@ -1347,6 +1433,19 @@
     document.getElementById("modal-away-name").innerText = m.away;
     document.getElementById("modal-score").innerText = `${m.homeScore} - ${m.awayScore}`;
     document.getElementById("modal-timer").innerText = getMatchTimeDisplay(m);
+
+    const evTeamSel = document.getElementById("ev-team");
+    if (evTeamSel && evTeamSel.options.length >= 2) {
+      evTeamSel.options[0].text = `${m.home} (Casa)`;
+      evTeamSel.options[1].text = `${m.away} (Ospiti)`;
+    }
+
+    const playerSel = document.getElementById("ev-player");
+    const prevPlayer = playerSel ? playerSel.value : "";
+    window.populateModalPlayerSelect();
+    if (prevPlayer && Array.from(playerSel.options).some(o => o.value === prevPlayer)) {
+      playerSel.value = prevPlayer;
+    }
 
     const penNoteEl = document.getElementById("modal-penalties-note");
     penNoteEl.innerText = m.penaltiesNote ? `🎯 ${m.penaltiesNote}` : "";
@@ -1394,12 +1493,7 @@
       document.getElementById("modal-status-badge").innerHTML = `<span class="status-pill status-scheduled">IN PROGRAMMA</span>`;
     }
 
-    const homeInput = document.getElementById("admin-home-edit");
-    const awayInput = document.getElementById("admin-away-edit");
     const timeInput = document.getElementById("admin-time-label");
-
-    if (forceInputs || document.activeElement !== homeInput) homeInput.value = m.home || "";
-    if (forceInputs || document.activeElement !== awayInput) awayInput.value = m.away || "";
     if (forceInputs || document.activeElement !== timeInput) timeInput.value = m.timeLabel || "";
 
     const tl = document.getElementById("modal-timeline");
@@ -1427,29 +1521,6 @@
       if (selectedMatchId) renderMatchModal(false);
     }
   }, 1000);
-
-  window.saveMatchTeams = async () => {
-    if (!isAdmin) return;
-    const m = currentData.matches.find(x => x.id === selectedMatchId);
-    if (!m) return;
-
-    const oldHome = m.home;
-    const oldAway = m.away;
-    const newHome = document.getElementById("admin-home-edit").value.trim() || oldHome;
-    const newAway = document.getElementById("admin-away-edit").value.trim() || oldAway;
-
-    m.home = newHome;
-    m.away = newAway;
-
-    if (!m.isFinalPhase) {
-      renameTeamEverywhere(m.phase, oldHome, newHome);
-      renameTeamEverywhere(m.phase, oldAway, newAway);
-    }
-
-    await saveData();
-    renderAll();
-    renderMatchModal(true);
-  };
 
   window.saveMatchMeta = async () => {
     const m = currentData.matches.find(x => x.id === selectedMatchId);
@@ -1536,9 +1607,9 @@
     const m = currentData.matches.find(x => x.id === selectedMatchId);
     const team = document.getElementById("ev-team").value;
     const type = document.getElementById("ev-type").value;
-    const player = document.getElementById("ev-player").value.trim() || "Giocatore";
-    let minute = document.getElementById("ev-minute").value.trim();
-    if (!minute) minute = getCurrentMinuteNumber(m);
+    const player = (document.getElementById("ev-player").value || "Giocatore").trim();
+    const minuteSelVal = document.getElementById("ev-minute").value;
+    const minute = (!minuteSelVal || minuteSelVal === "auto") ? getCurrentMinuteNumber(m) : minuteSelVal;
 
     if (!m.events) m.events = [];
     m.events.push({ team, type, player, minute });
@@ -1552,8 +1623,8 @@
       else m.homeScore++;
       if (m.status === "scheduled") m.status = "live";
     }
-    document.getElementById("ev-player").value = "";
-    document.getElementById("ev-minute").value = "";
+
+    document.getElementById("ev-minute").value = "auto";
     await saveData();
   };
 
@@ -1582,8 +1653,33 @@
   window.toggleGroupInputs = () => {
     const fmt = document.getElementById("setup-format").value;
     document.getElementById("input-group-b").style.display = fmt === "double_group" ? "block" : "none";
-    document.getElementById("label-group-a").innerText = fmt === "double_group" ? "Squadre Girone A (una per riga)" : "Tutte le Squadre (una per riga)";
+    document.getElementById("label-group-a").innerText = fmt === "double_group"
+      ? 'Squadre Girone A (una per riga; opzionale: "Squadra: Giocatore 1, Giocatore 2")'
+      : 'Tutte le Squadre (una per riga; opzionale: "Squadra: Giocatore 1, Giocatore 2")';
   };
+
+  function parseTeamsWithRosters(rawText) {
+    const teams = [];
+    const rosters = {};
+    (rawText || "").split("\n").map(s => s.trim()).filter(Boolean).forEach(line => {
+      const colonIdx = line.indexOf(":");
+      if (colonIdx !== -1) {
+        const teamName = line.slice(0, colonIdx).trim();
+        const players = line.slice(colonIdx + 1)
+          .split(/[,\n]/)
+          .map(p => p.trim())
+          .filter(Boolean);
+        if (teamName) {
+          teams.push(teamName);
+          rosters[teamName] = players;
+        }
+      } else {
+        teams.push(line);
+        rosters[line] = [];
+      }
+    });
+    return { teams, rosters };
+  }
 
   function generateRoundRobin(teams, phaseName, legs, prefix) {
     const list = [];
@@ -1613,8 +1709,12 @@
     const name = document.getElementById("setup-name").value.trim() || "FOCUS TOURNAMENT";
     const format = document.getElementById("setup-format").value;
     const legs = parseInt(document.getElementById("setup-legs").value);
-    const teamsA = document.getElementById("setup-teams-a").value.split("\n").map(s => s.trim()).filter(Boolean);
-    const teamsB = document.getElementById("setup-teams-b").value.split("\n").map(s => s.trim()).filter(Boolean);
+    const parsedA = parseTeamsWithRosters(document.getElementById("setup-teams-a").value);
+    const parsedB = parseTeamsWithRosters(document.getElementById("setup-teams-b").value);
+
+    const teamsA = parsedA.teams;
+    const teamsB = format === "double_group" ? parsedB.teams : [];
+    const rosters = { ...parsedA.rosters, ...(format === "double_group" ? parsedB.rosters : {}) };
 
     let matches = [];
     if (format === "double_group") {
@@ -1636,7 +1736,7 @@
       ];
     }
 
-    currentData = { name, format, teamsA, teamsB: format === "double_group" ? teamsB : [], matches };
+    currentData = { name, format, teamsA, teamsB, rosters, matches };
     await saveData();
     const partiteBtn = document.querySelector('.tab-btn[data-tab="partite"]');
     switchTab("partite", partiteBtn);
