@@ -629,7 +629,8 @@
         <textarea id="setup-teams-b" rows="5" placeholder="Squadra 4: Conti, Romano&#10;Squadra 5: Gallo, Greco&#10;Squadra 6"></textarea>
       </div>
 
-      <button class="btn btn-gold" style="width:100%;" onclick="createNewTournament()">Genera Calendario e Avvia Torneo</button>
+      <button class="btn btn-gold" style="width:100%; margin-bottom:10px;" onclick="createNewTournament()">Genera Calendario e Avvia Torneo</button>
+      <button class="btn btn-dark" style="width:100%; border-color:var(--gold); color:var(--gold);" onclick="reorderExistingMatches()">↻ Riordina Calendario Attuale (Max 2 di fila)</button>
     </div>
   </div>
 </div>
@@ -1681,51 +1682,108 @@
     return { teams, rosters };
   }
 
-  function orderMatchesWithoutBackToBack(list) {
+  function orderMatchesWithoutBackToBack(list, maxConsecutive = 2) {
     if (!Array.isArray(list) || list.length <= 1) return list || [];
 
     const n = list.length;
-    const used = new Array(n).fill(false);
-    const result = [];
-    let bestPartial = [];
 
-    function dfs(lastHome, lastAway) {
-      if (result.length === n) return true;
-      if (result.length > bestPartial.length) bestPartial = [...result];
+    function solve(strictMaxStreak, preferNoStreak) {
+      const used = new Array(n).fill(false);
+      const streak = {};
+      const totalPlayed = {};
+      const order = [];
+      let nodes = 0;
+      const MAX_NODES = 250000;
 
-      const candidates = [];
-      for (let i = 0; i < n; i++) {
-        if (used[i]) continue;
-        const m = list[i];
-        const conflicts = lastHome && (m.home === lastHome || m.away === lastHome || m.home === lastAway || m.away === lastAway);
-        candidates.push({ idx: i, conflicts });
+      function getPenalty(m) {
+        const sH = streak[m.home] || 0;
+        const sA = streak[m.away] || 0;
+        if (strictMaxStreak && (sH >= maxConsecutive || sA >= maxConsecutive)) {
+          return Infinity;
+        }
+        let pen = 0;
+        if (sH >= maxConsecutive) pen += 100000 * (sH - maxConsecutive + 1);
+        if (sA >= maxConsecutive) pen += 100000 * (sA - maxConsecutive + 1);
+        if (preferNoStreak) {
+          if (sH >= 1) pen += 500 * sH;
+          if (sA >= 1) pen += 500 * sA;
+        }
+        const pH = totalPlayed[m.home] || 0;
+        const pA = totalPlayed[m.away] || 0;
+        pen += (pH + pA) * 5;
+        return pen;
       }
-      candidates.sort((a, b) => Number(a.conflicts) - Number(b.conflicts));
 
-      for (const c of candidates) {
-        if (c.conflicts && result.length > 0) continue;
-        used[c.idx] = true;
-        result.push(list[c.idx]);
-        if (dfs(list[c.idx].home, list[c.idx].away)) return true;
-        result.pop();
-        used[c.idx] = false;
+      function dfs() {
+        if (order.length === n) return true;
+        if (++nodes > MAX_NODES) return false;
+
+        const candidates = [];
+        for (let i = 0; i < n; i++) {
+          if (used[i]) continue;
+          const pen = getPenalty(list[i]);
+          if (pen !== Infinity) candidates.push({ idx: i, pen });
+        }
+        candidates.sort((a, b) => a.pen - b.pen || a.idx - b.idx);
+
+        for (const c of candidates) {
+          const m = list[c.idx];
+          const prevStreak = {};
+          const teamsInMatch = new Set();
+
+          Object.keys(streak).forEach(k => {
+            prevStreak[k] = streak[k];
+            streak[k] = 0;
+          });
+          streak[m.home] = (prevStreak[m.home] || 0) + 1;
+          streak[m.away] = (prevStreak[m.away] || 0) + 1;
+          teamsInMatch.add(m.home);
+          teamsInMatch.add(m.away);
+
+          totalPlayed[m.home] = (totalPlayed[m.home] || 0) + 1;
+          totalPlayed[m.away] = (totalPlayed[m.away] || 0) + 1;
+          used[c.idx] = true;
+          order.push(m);
+
+          if (dfs()) return true;
+
+          order.pop();
+          used[c.idx] = false;
+          totalPlayed[m.home]--;
+          totalPlayed[m.away]--;
+          Object.keys(streak).forEach(k => delete streak[k]);
+          Object.assign(streak, prevStreak);
+        }
+        return false;
       }
-      return false;
+
+      return dfs() ? order : null;
     }
 
-    if (dfs(null, null)) return result;
-
-    // Fallback greedy se un vincolo rigido non ha soluzione completa
-    const remaining = [...bestPartial];
-    const usedSet = new Set(bestPartial.map(m => m.id));
-    const pool = list.filter(m => !usedSet.has(m.id));
-    while (pool.length > 0) {
-      const prev = remaining[remaining.length - 1];
-      let pickIdx = pool.findIndex(m => m.home !== prev.home && m.away !== prev.home && m.home !== prev.away && m.away !== prev.away);
-      if (pickIdx === -1) pickIdx = 0;
-      remaining.push(pool.splice(pickIdx, 1)[0]);
-    }
-    return remaining;
+    return (
+      solve(true, true) ||
+      solve(true, false) ||
+      (() => {
+        // Fallback greedy con limite di striscia su una copia mescolata/ordinata
+        const pool = [...list];
+        const out = [];
+        const streak = {};
+        while (pool.length > 0) {
+          pool.sort((a, b) => {
+            const penA = ((streak[a.home] || 0) >= maxConsecutive ? 100 : 0) + ((streak[a.away] || 0) >= maxConsecutive ? 100 : 0) + (streak[a.home] || 0) + (streak[a.away] || 0);
+            const penB = ((streak[b.home] || 0) >= maxConsecutive ? 100 : 0) + ((streak[b.away] || 0) >= maxConsecutive ? 100 : 0) + (streak[b.home] || 0) + (streak[b.away] || 0);
+            return penA - penB;
+          });
+          const pick = pool.shift();
+          out.push(pick);
+          const prev = { ...streak };
+          Object.keys(streak).forEach(k => streak[k] = 0);
+          streak[pick.home] = (prev[pick.home] || 0) + 1;
+          streak[pick.away] = (prev[pick.away] || 0) + 1;
+        }
+        return out;
+      })()
+    );
   }
 
   function interleaveGroups(matchesA, matchesB) {
@@ -1758,8 +1816,30 @@
         }
       }
     }
-    return orderMatchesWithoutBackToBack(list);
+    return orderMatchesWithoutBackToBack(list, 2);
   }
+
+  window.reorderExistingMatches = async () => {
+    if (!isAdmin || !currentData) return;
+    if (!confirm("Riordinare le partite del girone in modo che nessuna squadra giochi più di 2 volte di fila?")) return;
+
+    const finalMatches = currentData.matches.filter(m => m.isFinalPhase);
+    const groupMatches = currentData.matches.filter(m => !m.isFinalPhase);
+
+    let reorderedGroup = [];
+    if (currentData.format === "double_group") {
+      const mA = orderMatchesWithoutBackToBack(groupMatches.filter(m => m.phase === "Girone A"), 2);
+      const mB = orderMatchesWithoutBackToBack(groupMatches.filter(m => m.phase === "Girone B"), 2);
+      reorderedGroup = interleaveGroups(mA, mB);
+    } else {
+      reorderedGroup = orderMatchesWithoutBackToBack(groupMatches, 2);
+    }
+
+    currentData.matches = [...reorderedGroup, ...finalMatches];
+    await saveData();
+    renderAll();
+    alert("Calendario riordinato (massimo 2 partite consecutive per squadra)!");
+  };
 
   window.createNewTournament = async () => {
     if (!confirm("Attenzione: questo sostituirà il torneo attuale con quello nuovo. Continuare?")) return;
