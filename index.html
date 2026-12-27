@@ -671,9 +671,10 @@
       </div>
 
       <div id="admin-penalties-box" style="display:none; margin-bottom:10px;">
-        <label>Esito Rigori (solo eliminazione diretta in caso di pareggio)</label>
-        <div style="display:flex; gap:6px;">
-          <input type="text" id="admin-penalties-edit" placeholder="Es. Vincono ai rigori (4-3)" style="margin:0;">
+        <label>Calcio di Rigore (solo fasi finali · non si sommano ai gol né ai marcatori)</label>
+        <div style="display:grid; grid-template-columns: 1fr 1fr auto; gap:6px; align-items:center;">
+          <input type="number" id="admin-pen-home" min="0" placeholder="Rigori Casa" style="margin:0;">
+          <input type="number" id="admin-pen-away" min="0" placeholder="Rigori Ospiti" style="margin:0;">
           <button class="btn btn-dark btn-sm" onclick="savePenaltiesNote()">Salva Rigori</button>
         </div>
       </div>
@@ -774,6 +775,13 @@
     return Boolean(m && m.id === "fin");
   }
 
+  function getPenaltiesDisplay(m) {
+    if (m && typeof m.penHome === "number" && typeof m.penAway === "number") {
+      return `Rigori: ${m.penHome} - ${m.penAway}`;
+    }
+    return m && m.penaltiesNote ? m.penaltiesNote : "";
+  }
+
   function normalizeTournamentData(raw) {
     const data = {
       name: raw.name || "TORNEO CALCIO A 5",
@@ -785,7 +793,10 @@
         ...m,
         half: m.half || 1,
         firstLegHomeScore: typeof m.firstLegHomeScore === "number" ? m.firstLegHomeScore : null,
-        firstLegAwayScore: typeof m.firstLegAwayScore === "number" ? m.firstLegAwayScore : null
+        firstLegAwayScore: typeof m.firstLegAwayScore === "number" ? m.firstLegAwayScore : null,
+        penHome: typeof m.penHome === "number" ? m.penHome : null,
+        penAway: typeof m.penAway === "number" ? m.penAway : null,
+        penaltiesWinner: m.penaltiesWinner || ""
       })) : []
     };
     [...data.teamsA, ...data.teamsB].forEach(teamName => {
@@ -952,12 +963,12 @@
         teamsB: ["Squadra B1", "Squadra B2", "Squadra B3"],
         rosters: {},
         matches: [
-          { id: "m1", phase: "Girone A", home: "Squadra A1", away: "Squadra A2", homeScore: 0, awayScore: 0, status: "scheduled", timeLabel: "In programma", elapsedSec: 0, startedAt: null, addedTime: 0, penaltiesNote: "", events: [] },
-          { id: "m2", phase: "Girone B", home: "Squadra B1", away: "Squadra B2", homeScore: 0, awayScore: 0, status: "scheduled", timeLabel: "In programma", elapsedSec: 0, startedAt: null, addedTime: 0, penaltiesNote: "", events: [] },
-          { id: "sf1", phase: "Semifinale 1", isFinalPhase: true, home: "1° Girone A", away: "2° Girone B", homeScore: 0, awayScore: 0, status: "scheduled", timeLabel: "Semifinale", elapsedSec: 0, startedAt: null, addedTime: 0, penaltiesNote: "", events: [] },
-          { id: "sf2", phase: "Semifinale 2", isFinalPhase: true, home: "1° Girone B", away: "2° Girone A", homeScore: 0, awayScore: 0, status: "scheduled", timeLabel: "Semifinale", elapsedSec: 0, startedAt: null, addedTime: 0, penaltiesNote: "", events: [] },
-          { id: "f34", phase: "Finale 3°/4° Posto", isFinalPhase: true, home: "Perdente SF1", away: "Perdente SF2", homeScore: 0, awayScore: 0, status: "scheduled", timeLabel: "Finale 3°/4°", elapsedSec: 0, startedAt: null, addedTime: 0, penaltiesNote: "", events: [] },
-          { id: "fin", phase: "FINALISSIMA (A/R)", isFinalPhase: true, half: 1, firstLegHomeScore: null, firstLegAwayScore: null, home: "Vincente SF1", away: "Vincente SF2", homeScore: 0, awayScore: 0, status: "scheduled", timeLabel: "Andata 10' + Ritorno 10'", elapsedSec: 0, startedAt: null, addedTime: 0, penaltiesNote: "", events: [] }
+          { id: "m1", phase: "Girone A", home: "Squadra A1", away: "Squadra A2", homeScore: 0, awayScore: 0, status: "scheduled", timeLabel: "In programma", elapsedSec: 0, startedAt: null, addedTime: 0, penaltiesNote: "", penHome: null, penAway: null, penaltiesWinner: "", events: [] },
+          { id: "m2", phase: "Girone B", home: "Squadra B1", away: "Squadra B2", homeScore: 0, awayScore: 0, status: "scheduled", timeLabel: "In programma", elapsedSec: 0, startedAt: null, addedTime: 0, penaltiesNote: "", penHome: null, penAway: null, penaltiesWinner: "", events: [] },
+          { id: "sf1", phase: "Semifinale 1", isFinalPhase: true, home: "1° Girone A", away: "2° Girone B", homeScore: 0, awayScore: 0, status: "scheduled", timeLabel: "Semifinale", elapsedSec: 0, startedAt: null, addedTime: 0, penaltiesNote: "", penHome: null, penAway: null, penaltiesWinner: "", events: [] },
+          { id: "sf2", phase: "Semifinale 2", isFinalPhase: true, home: "1° Girone B", away: "2° Girone A", homeScore: 0, awayScore: 0, status: "scheduled", timeLabel: "Semifinale", elapsedSec: 0, startedAt: null, addedTime: 0, penaltiesNote: "", penHome: null, penAway: null, penaltiesWinner: "", events: [] },
+          { id: "f34", phase: "Finale 3°/4° Posto", isFinalPhase: true, home: "Perdente SF1", away: "Perdente SF2", homeScore: 0, awayScore: 0, status: "scheduled", timeLabel: "Finale 3°/4°", elapsedSec: 0, startedAt: null, addedTime: 0, penaltiesNote: "", penHome: null, penAway: null, penaltiesWinner: "", events: [] },
+          { id: "fin", phase: "FINALISSIMA (A/R)", isFinalPhase: true, half: 1, firstLegHomeScore: null, firstLegAwayScore: null, home: "Vincente SF1", away: "Vincente SF2", homeScore: 0, awayScore: 0, status: "scheduled", timeLabel: "Andata 10' + Ritorno 10'", elapsedSec: 0, startedAt: null, addedTime: 0, penaltiesNote: "", penHome: null, penAway: null, penaltiesWinner: "", events: [] }
         ]
       });
     }
@@ -1093,6 +1104,18 @@
     if (!matchObj || matchObj.status !== "finished") return { winner: null, loser: null };
     if (matchObj.homeScore > matchObj.awayScore) return { winner: matchObj.home, loser: matchObj.away };
     if (matchObj.awayScore > matchObj.homeScore) return { winner: matchObj.away, loser: matchObj.home };
+
+    const ph = typeof matchObj.penHome === "number" ? matchObj.penHome : null;
+    const pa = typeof matchObj.penAway === "number" ? matchObj.penAway : null;
+    if (ph !== null && pa !== null && ph !== pa) {
+      return ph > pa
+        ? { winner: matchObj.home, loser: matchObj.away }
+        : { winner: matchObj.away, loser: matchObj.home };
+    }
+
+    if (matchObj.penaltiesWinner === "home") return { winner: matchObj.home, loser: matchObj.away };
+    if (matchObj.penaltiesWinner === "away") return { winner: matchObj.away, loser: matchObj.home };
+
     const penText = (matchObj.penaltiesNote || "").toLowerCase();
     if (matchObj.home && penText.includes(matchObj.home.toLowerCase())) {
       return { winner: matchObj.home, loser: matchObj.away };
@@ -1242,6 +1265,29 @@
       tableHTML += `</tbody></table></div>`;
       classEl.innerHTML += tableHTML;
     });
+
+    const f34Match = currentData.matches.find(m => m.id === "f34");
+    const finMatch = currentData.matches.find(m => m.id === "fin");
+    const resFin = getKnockoutWinnerAndLoser(finMatch);
+    const res34 = getKnockoutWinnerAndLoser(f34Match);
+
+    if (resFin.winner || res34.winner) {
+      const podiumRows = [];
+      const finNote = getPenaltiesDisplay(finMatch) || (finMatch ? `${finMatch.homeScore}-${finMatch.awayScore}` : "");
+      const f34Note = getPenaltiesDisplay(f34Match) || (f34Match ? `${f34Match.homeScore}-${f34Match.awayScore}` : "");
+      if (resFin.winner) podiumRows.push({ pos: "1° 🥇", team: resFin.winner, note: finNote });
+      if (resFin.loser) podiumRows.push({ pos: "2° 🥈", team: resFin.loser, note: "Finalista" });
+      if (res34.winner) podiumRows.push({ pos: "3° 🥉", team: res34.winner, note: f34Note });
+      if (res34.loser) podiumRows.push({ pos: "4°", team: res34.loser, note: "4° Posto" });
+
+      classEl.innerHTML += `<div class="group-header">🏅 Classifica Finale Torneo</div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Pos</th><th>Squadra</th><th>Esito</th></tr></thead><tbody>
+          ${podiumRows.map((r, i) => `<tr class="${i < 3 ? 'qualify' : ''}">
+            <td>${r.pos}</td><td style="font-weight:800;">${r.team}</td><td style="color:var(--gold);">${r.note}</td>
+          </tr>`).join("")}
+          </tbody></table></div>`;
+    }
 
     renderScorersAndAwards();
 
@@ -1413,7 +1459,8 @@
     const legSub = isFinalMatch(m) && m.firstLegHomeScore !== null && m.firstLegAwayScore !== null
       ? `<div class="leg-subnote">Andata: ${m.firstLegHomeScore} - ${m.firstLegAwayScore} · Ritorno: ${m.homeScore - m.firstLegHomeScore} - ${m.awayScore - m.firstLegAwayScore}</div>`
       : (isFinalMatch(m) ? `<div class="leg-subnote">Formato: 10' Andata + 10' Ritorno</div>` : "");
-    const penHTML = m.penaltiesNote ? `<div class="penalties-note">🎯 ${m.penaltiesNote}</div>` : "";
+    const penText = getPenaltiesDisplay(m);
+    const penHTML = penText ? `<div class="penalties-note">🎯 ${penText}</div>` : "";
     return `<div class="match-card" style="${compact ? 'margin-bottom:0;' : ''}" onclick="openMatchModal('${m.id}')">
       <div class="match-top"><span>${m.phase} · ${getMatchDurationLabel(m)}</span>${pill}</div>
       <div class="match-teams">
@@ -1517,14 +1564,21 @@
       playerSel.value = prevPlayer;
     }
 
+    const penText = getPenaltiesDisplay(m);
     const penNoteEl = document.getElementById("modal-penalties-note");
-    penNoteEl.innerText = m.penaltiesNote ? `🎯 ${m.penaltiesNote}` : "";
+    penNoteEl.innerText = penText ? `🎯 ${penText}` : "";
 
     const penBoxEl = document.getElementById("admin-penalties-box");
-    const penInput = document.getElementById("admin-penalties-edit");
+    const penHomeInput = document.getElementById("admin-pen-home");
+    const penAwayInput = document.getElementById("admin-pen-away");
     if (m.isFinalPhase) {
       penBoxEl.style.display = "block";
-      if (forceInputs || document.activeElement !== penInput) penInput.value = m.penaltiesNote || "";
+      if (forceInputs || document.activeElement !== penHomeInput) {
+        penHomeInput.value = typeof m.penHome === "number" ? String(m.penHome) : "";
+      }
+      if (forceInputs || document.activeElement !== penAwayInput) {
+        penAwayInput.value = typeof m.penAway === "number" ? String(m.penAway) : "";
+      }
     } else {
       penBoxEl.style.display = "none";
     }
@@ -1606,8 +1660,19 @@
     if (!isAdmin) return;
     const m = currentData.matches.find(x => x.id === selectedMatchId);
     if (!m) return;
-    m.penaltiesNote = document.getElementById("admin-penalties-edit").value.trim();
+    const rawH = document.getElementById("admin-pen-home").value.trim();
+    const rawA = document.getElementById("admin-pen-away").value.trim();
+
+    m.penHome = rawH === "" ? null : Math.max(0, parseInt(rawH, 10) || 0);
+    m.penAway = rawA === "" ? null : Math.max(0, parseInt(rawA, 10) || 0);
+    m.penaltiesNote = (m.penHome !== null && m.penAway !== null) ? `Rigori: ${m.penHome} - ${m.penAway}` : "";
+    m.penaltiesWinner = (m.penHome !== null && m.penAway !== null && m.penHome !== m.penAway)
+      ? (m.penHome > m.penAway ? "home" : "away")
+      : "";
+
     await saveData();
+    renderAll();
+    renderMatchModal(false);
   };
 
   window.setMatchStatus = async (st) => {
@@ -1747,7 +1812,7 @@
   window.resetMatchScore = async () => {
     if (!confirm("Azzerare punteggio, cronometro ed eventi di questa partita?")) return;
     const m = currentData.matches.find(x => x.id === selectedMatchId);
-    m.homeScore = 0; m.awayScore = 0; m.events = []; m.elapsedSec = 0; m.startedAt = null; m.addedTime = 0; m.penaltiesNote = ""; m.status = "scheduled";
+    m.homeScore = 0; m.awayScore = 0; m.events = []; m.elapsedSec = 0; m.startedAt = null; m.addedTime = 0; m.penaltiesNote = ""; m.penHome = null; m.penAway = null; m.penaltiesWinner = ""; m.status = "scheduled";
     m.half = 1; m.firstLegHomeScore = null; m.firstLegAwayScore = null;
     notifiedAutoFinishIds.delete(m.id);
     notifiedAutoFinishIds.delete(`${m.id}_h1`);
@@ -1910,7 +1975,7 @@
             homeScore: 0, awayScore: 0,
             status: "scheduled",
             timeLabel: leg === 0 ? "Andata" : "Ritorno",
-            elapsedSec: 0, startedAt: null, addedTime: 0, penaltiesNote: "", events: []
+            elapsedSec: 0, startedAt: null, addedTime: 0, penaltiesNote: "", penHome: null, penAway: null, penaltiesWinner: "", events: []
           });
         }
       }
@@ -1953,10 +2018,10 @@
     const rosters = { ...parsedA.rosters, ...(format === "double_group" ? parsedB.rosters : {}) };
 
     const finalBase = [
-      { id: "sf1", phase: "Semifinale 1", isFinalPhase: true, home: format === "double_group" ? "1° Girone A" : "1° Classificata", away: format === "double_group" ? "2° Girone B" : "4° Classificata", homeScore: 0, awayScore: 0, status: "scheduled", timeLabel: "Semifinale", elapsedSec: 0, startedAt: null, addedTime: 0, penaltiesNote: "", events: [] },
-      { id: "sf2", phase: "Semifinale 2", isFinalPhase: true, home: format === "double_group" ? "1° Girone B" : "2° Classificata", away: format === "double_group" ? "2° Girone A" : "3° Classificata", homeScore: 0, awayScore: 0, status: "scheduled", timeLabel: "Semifinale", elapsedSec: 0, startedAt: null, addedTime: 0, penaltiesNote: "", events: [] },
-      { id: "f34", phase: "Finale 3°/4° Posto", isFinalPhase: true, home: "Perdente SF1", away: "Perdente SF2", homeScore: 0, awayScore: 0, status: "scheduled", timeLabel: "Finale 3°/4°", elapsedSec: 0, startedAt: null, addedTime: 0, penaltiesNote: "", events: [] },
-      { id: "fin", phase: "FINALISSIMA (A/R)", isFinalPhase: true, half: 1, firstLegHomeScore: null, firstLegAwayScore: null, home: "Vincente SF1", away: "Vincente SF2", homeScore: 0, awayScore: 0, status: "scheduled", timeLabel: "Andata 10' + Ritorno 10'", elapsedSec: 0, startedAt: null, addedTime: 0, penaltiesNote: "", events: [] }
+      { id: "sf1", phase: "Semifinale 1", isFinalPhase: true, home: format === "double_group" ? "1° Girone A" : "1° Classificata", away: format === "double_group" ? "2° Girone B" : "4° Classificata", homeScore: 0, awayScore: 0, status: "scheduled", timeLabel: "Semifinale", elapsedSec: 0, startedAt: null, addedTime: 0, penaltiesNote: "", penHome: null, penAway: null, penaltiesWinner: "", events: [] },
+      { id: "sf2", phase: "Semifinale 2", isFinalPhase: true, home: format === "double_group" ? "1° Girone B" : "2° Classificata", away: format === "double_group" ? "2° Girone A" : "3° Classificata", homeScore: 0, awayScore: 0, status: "scheduled", timeLabel: "Semifinale", elapsedSec: 0, startedAt: null, addedTime: 0, penaltiesNote: "", penHome: null, penAway: null, penaltiesWinner: "", events: [] },
+      { id: "f34", phase: "Finale 3°/4° Posto", isFinalPhase: true, home: "Perdente SF1", away: "Perdente SF2", homeScore: 0, awayScore: 0, status: "scheduled", timeLabel: "Finale 3°/4°", elapsedSec: 0, startedAt: null, addedTime: 0, penaltiesNote: "", penHome: null, penAway: null, penaltiesWinner: "", events: [] },
+      { id: "fin", phase: "FINALISSIMA (A/R)", isFinalPhase: true, half: 1, firstLegHomeScore: null, firstLegAwayScore: null, home: "Vincente SF1", away: "Vincente SF2", homeScore: 0, awayScore: 0, status: "scheduled", timeLabel: "Andata 10' + Ritorno 10'", elapsedSec: 0, startedAt: null, addedTime: 0, penaltiesNote: "", penHome: null, penAway: null, penaltiesWinner: "", events: [] }
     ];
 
     let matches = [];
