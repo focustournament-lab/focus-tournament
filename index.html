@@ -1681,6 +1681,63 @@
     return { teams, rosters };
   }
 
+  function orderMatchesWithoutBackToBack(list) {
+    if (!Array.isArray(list) || list.length <= 1) return list || [];
+
+    const n = list.length;
+    const used = new Array(n).fill(false);
+    const result = [];
+    let bestPartial = [];
+
+    function dfs(lastHome, lastAway) {
+      if (result.length === n) return true;
+      if (result.length > bestPartial.length) bestPartial = [...result];
+
+      const candidates = [];
+      for (let i = 0; i < n; i++) {
+        if (used[i]) continue;
+        const m = list[i];
+        const conflicts = lastHome && (m.home === lastHome || m.away === lastHome || m.home === lastAway || m.away === lastAway);
+        candidates.push({ idx: i, conflicts });
+      }
+      candidates.sort((a, b) => Number(a.conflicts) - Number(b.conflicts));
+
+      for (const c of candidates) {
+        if (c.conflicts && result.length > 0) continue;
+        used[c.idx] = true;
+        result.push(list[c.idx]);
+        if (dfs(list[c.idx].home, list[c.idx].away)) return true;
+        result.pop();
+        used[c.idx] = false;
+      }
+      return false;
+    }
+
+    if (dfs(null, null)) return result;
+
+    // Fallback greedy se un vincolo rigido non ha soluzione completa
+    const remaining = [...bestPartial];
+    const usedSet = new Set(bestPartial.map(m => m.id));
+    const pool = list.filter(m => !usedSet.has(m.id));
+    while (pool.length > 0) {
+      const prev = remaining[remaining.length - 1];
+      let pickIdx = pool.findIndex(m => m.home !== prev.home && m.away !== prev.home && m.home !== prev.away && m.away !== prev.away);
+      if (pickIdx === -1) pickIdx = 0;
+      remaining.push(pool.splice(pickIdx, 1)[0]);
+    }
+    return remaining;
+  }
+
+  function interleaveGroups(matchesA, matchesB) {
+    const out = [];
+    const maxLen = Math.max(matchesA.length, matchesB.length);
+    for (let i = 0; i < maxLen; i++) {
+      if (i < matchesA.length) out.push(matchesA[i]);
+      if (i < matchesB.length) out.push(matchesB[i]);
+    }
+    return out;
+  }
+
   function generateRoundRobin(teams, phaseName, legs, prefix) {
     const list = [];
     let counter = 1;
@@ -1701,7 +1758,7 @@
         }
       }
     }
-    return list;
+    return orderMatchesWithoutBackToBack(list);
   }
 
   window.createNewTournament = async () => {
@@ -1718,9 +1775,10 @@
 
     let matches = [];
     if (format === "double_group") {
+      const groupAMatches = generateRoundRobin(teamsA, "Girone A", legs, "ga");
+      const groupBMatches = generateRoundRobin(teamsB, "Girone B", legs, "gb");
       matches = [
-        ...generateRoundRobin(teamsA, "Girone A", legs, "ga"),
-        ...generateRoundRobin(teamsB, "Girone B", legs, "gb"),
+        ...interleaveGroups(groupAMatches, groupBMatches),
         { id: "sf1", phase: "Semifinale 1", isFinalPhase: true, home: "1° Girone A", away: "2° Girone B", homeScore: 0, awayScore: 0, status: "scheduled", timeLabel: "Semifinale", elapsedSec: 0, startedAt: null, addedTime: 0, penaltiesNote: "", events: [] },
         { id: "sf2", phase: "Semifinale 2", isFinalPhase: true, home: "1° Girone B", away: "2° Girone A", homeScore: 0, awayScore: 0, status: "scheduled", timeLabel: "Semifinale", elapsedSec: 0, startedAt: null, addedTime: 0, penaltiesNote: "", events: [] },
         { id: "f34", phase: "Finale 3°/4° Posto", isFinalPhase: true, home: "Perdente SF1", away: "Perdente SF2", homeScore: 0, awayScore: 0, status: "scheduled", timeLabel: "Finale 3°/4°", elapsedSec: 0, startedAt: null, addedTime: 0, penaltiesNote: "", events: [] },
