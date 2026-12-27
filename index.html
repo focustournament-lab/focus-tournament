@@ -176,6 +176,13 @@
       font-weight: 800;
       margin-top: 8px;
     }
+    .leg-subnote {
+      text-align: center;
+      font-size: 0.69rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-top: 5px;
+    }
 
     .teams-list-card {
       background: var(--bg-card);
@@ -589,7 +596,7 @@
       <ul class="rules-list">
         <li>- Ogni squadra gioca con 4 giocatori di movimento e 1 portiere.</li>
         <li>- Le sostituzioni sono illimitate e si eseguono a partita in corso, il giocatore che deve entrare può entrare solo se il giocatore che dovrà sostituire è già uscito.</li>
-        <li>- Durata partita: 12 minuti (15 minuti per la finalissima).</li>
+        <li>- Durata partita: 12 minuti (Finalissima: 10' Andata + 10' Ritorno).</li>
         <li>- La rimessa laterale e dal fondo si batte con i piedi.</li>
         <li>- La rimessa laterale deve essere battuta entro 5 secondi e sulla linea in caso non venga eseguita anche solo una di queste due regole è valutato come controfallo.</li>
         <li>- Il portiere non può toccare la palla se l'ultimo tocco è stato di un suo compagno di squadra.</li>
@@ -647,6 +654,7 @@
         <div class="of-big-score" id="modal-score">0 - 0</div>
         <div class="of-team-name" id="modal-away-name">Ospiti</div>
       </div>
+      <div class="leg-subnote" id="modal-leg-subnote"></div>
       <div class="penalties-note" id="modal-penalties-note"></div>
       <div class="alert-banner" id="modal-auto-alert"></div>
     </div>
@@ -670,10 +678,11 @@
         </div>
       </div>
 
-      <label id="admin-duration-label">Stato Partita & Cronometro (12 min · Finale 15 min)</label>
+      <label id="admin-duration-label">Stato Partita & Cronometro (12 min · Finale 10'+10')</label>
       <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
         <button class="btn btn-dark btn-sm" onclick="setMatchStatus('scheduled')">In Programma</button>
         <button class="btn btn-sm" onclick="startMatchLive()">▶ Avvia / Riprendi Live</button>
+        <button class="btn btn-gold btn-sm admin-final-only" id="btn-start-final-leg2" style="display:none;" onclick="startFinalReturnLeg()">▶ Avvia Ritorno (2° Tempo · 10')</button>
         <button class="btn btn-dark btn-sm" onclick="pauseMatchLive()">⏸ Pausa</button>
         <button class="btn btn-dark btn-sm" style="color:#2ecc71;" onclick="setMatchStatus('finished')">✔ Termina</button>
       </div>
@@ -761,6 +770,10 @@
   }
   populateMinuteOptions();
 
+  function isFinalMatch(m) {
+    return Boolean(m && m.id === "fin");
+  }
+
   function normalizeTournamentData(raw) {
     const data = {
       name: raw.name || "TORNEO CALCIO A 5",
@@ -768,7 +781,12 @@
       teamsA: Array.isArray(raw.teamsA) ? [...raw.teamsA] : [],
       teamsB: Array.isArray(raw.teamsB) ? [...raw.teamsB] : [],
       rosters: raw.rosters && typeof raw.rosters === "object" ? { ...raw.rosters } : {},
-      matches: Array.isArray(raw.matches) ? raw.matches : []
+      matches: Array.isArray(raw.matches) ? raw.matches.map(m => ({
+        ...m,
+        half: m.half || 1,
+        firstLegHomeScore: typeof m.firstLegHomeScore === "number" ? m.firstLegHomeScore : null,
+        firstLegAwayScore: typeof m.firstLegAwayScore === "number" ? m.firstLegAwayScore : null
+      })) : []
     };
     [...data.teamsA, ...data.teamsB].forEach(teamName => {
       if (teamName && !Array.isArray(data.rosters[teamName])) {
@@ -797,7 +815,7 @@
   }
 
   function getRegulationMinutes(m) {
-    return m && m.id === "fin" ? 15 : 12;
+    return isFinalMatch(m) ? 10 : 12;
   }
 
   function getElapsedSeconds(m) {
@@ -821,11 +839,25 @@
     } else if ((m.elapsedSec || 0) > endSec) {
       m.elapsedSec = endSec;
     }
-    m.status = "finished";
 
-    if (!notifiedAutoFinishIds.has(m.id)) {
-      notifiedAutoFinishIds.add(m.id);
-      playEndWhistleBeep();
+    if (isFinalMatch(m) && (m.half || 1) === 1) {
+      m.firstLegHomeScore = Number(m.homeScore || 0);
+      m.firstLegAwayScore = Number(m.awayScore || 0);
+      m.half = 2;
+      m.elapsedSec = 0;
+      m.addedTime = 0;
+      m.status = "scheduled";
+      m.timeLabel = "Ritorno pronto (2° Tempo · 10')";
+      if (!notifiedAutoFinishIds.has(`${m.id}_h1`)) {
+        notifiedAutoFinishIds.add(`${m.id}_h1`);
+        playEndWhistleBeep();
+      }
+    } else {
+      m.status = "finished";
+      if (!notifiedAutoFinishIds.has(m.id)) {
+        notifiedAutoFinishIds.add(m.id);
+        playEndWhistleBeep();
+      }
     }
 
     if (isAdmin && !autoFinishingMatchIds.has(m.id)) {
@@ -925,7 +957,7 @@
           { id: "sf1", phase: "Semifinale 1", isFinalPhase: true, home: "1° Girone A", away: "2° Girone B", homeScore: 0, awayScore: 0, status: "scheduled", timeLabel: "Semifinale", elapsedSec: 0, startedAt: null, addedTime: 0, penaltiesNote: "", events: [] },
           { id: "sf2", phase: "Semifinale 2", isFinalPhase: true, home: "1° Girone B", away: "2° Girone A", homeScore: 0, awayScore: 0, status: "scheduled", timeLabel: "Semifinale", elapsedSec: 0, startedAt: null, addedTime: 0, penaltiesNote: "", events: [] },
           { id: "f34", phase: "Finale 3°/4° Posto", isFinalPhase: true, home: "Perdente SF1", away: "Perdente SF2", homeScore: 0, awayScore: 0, status: "scheduled", timeLabel: "Finale 3°/4°", elapsedSec: 0, startedAt: null, addedTime: 0, penaltiesNote: "", events: [] },
-          { id: "fin", phase: "FINALISSIMA", isFinalPhase: true, home: "Vincente SF1", away: "Vincente SF2", homeScore: 0, awayScore: 0, status: "scheduled", timeLabel: "Finale", elapsedSec: 0, startedAt: null, addedTime: 0, penaltiesNote: "", events: [] }
+          { id: "fin", phase: "FINALISSIMA (A/R)", isFinalPhase: true, half: 1, firstLegHomeScore: null, firstLegAwayScore: null, home: "Vincente SF1", away: "Vincente SF2", homeScore: 0, awayScore: 0, status: "scheduled", timeLabel: "Andata 10' + Ritorno 10'", elapsedSec: 0, startedAt: null, addedTime: 0, penaltiesNote: "", events: [] }
         ]
       });
     }
@@ -977,10 +1009,17 @@
     alert("Squadra e rosa salvate!");
   };
 
+  function getMatchDurationLabel(m) {
+    return isFinalMatch(m) ? "10' A + 10' R" : `${getRegulationMinutes(m)}'`;
+  }
+
   function getMatchTimeDisplay(m) {
     const regMins = getRegulationMinutes(m);
     const addedMins = Number(m.addedTime || 0);
-    if (m.status === "scheduled") return m.timeLabel || "In programma";
+    if (m.status === "scheduled") {
+      if (isFinalMatch(m) && (m.half || 1) === 2) return "Ritorno pronto (2° Tempo · 10')";
+      return m.timeLabel || "In programma";
+    }
     if (m.status === "finished") return "FINITA";
 
     const totalSec = getElapsedSeconds(m);
@@ -989,25 +1028,28 @@
     const mm = String(mins).padStart(2, "0");
     const ss = String(secs).padStart(2, "0");
     const extraLabel = addedMins > 0 ? ` (+${addedMins}')` : "";
+    const legPrefix = isFinalMatch(m) ? ((m.half || 1) === 2 ? "Ritorno · " : "Andata · ") : "";
 
     if (totalSec >= regMins * 60) {
-      return `${regMins}:00${extraLabel} · ${mm}:${ss}`;
+      return `${legPrefix}${regMins}:00${extraLabel} · ${mm}:${ss}`;
     }
-    return `${mm}:${ss} / ${regMins}'${extraLabel}`;
+    return `${legPrefix}${mm}:${ss} / ${regMins}'${extraLabel}`;
   }
 
   function getMatchStatusPillHTML(m) {
     const regMins = getRegulationMinutes(m);
     const addedMins = Number(m.addedTime || 0);
     if (m.status === "scheduled") {
-      return `<span class="status-pill status-scheduled">${m.timeLabel || 'In programma'}</span>`;
+      const label = isFinalMatch(m) && (m.half || 1) === 2 ? "Ritorno pronto" : (m.timeLabel || "In programma");
+      return `<span class="status-pill status-scheduled">${label}</span>`;
     }
     if (m.status === "finished") {
       return `<span class="status-pill status-finished">FINITA</span>`;
     }
     const totalSec = getElapsedSeconds(m);
     const isInStoppage = totalSec >= regMins * 60 && addedMins > 0;
-    const label = isInStoppage ? `RECUPERO +${addedMins}'` : "LIVE";
+    const legTag = isFinalMatch(m) ? ((m.half || 1) === 2 ? "RIT. " : "AND. ") : "";
+    const label = isInStoppage ? `${legTag}RECUPERO +${addedMins}'` : `${legTag}LIVE`;
     return `<span class="status-pill status-live">● ${label} · ${getMatchTimeDisplay(m)}</span>`;
   }
 
@@ -1015,8 +1057,9 @@
     const regMins = getRegulationMinutes(m);
     const totalSec = getElapsedSeconds(m);
     const mins = Math.floor(totalSec / 60) + 1;
-    if (mins > regMins) return `${regMins}+${mins - regMins}'`;
-    return `${mins}'`;
+    const prefix = isFinalMatch(m) ? ((m.half || 1) === 2 ? "R " : "A ") : "";
+    if (mins > regMins) return `${prefix}${regMins}+${mins - regMins}'`;
+    return `${prefix}${mins}'`;
   }
 
   function computeSortedGroupTable(phaseName) {
@@ -1209,9 +1252,9 @@
     </div>`;
     const finalMatches = currentData.matches.filter(m => m.isFinalPhase);
     finalMatches.forEach(m => {
-      const isGold = m.id === "fin";
+      const isGold = isFinalMatch(m);
       finalEl.innerHTML += `<div class="bracket-card ${isGold ? 'final-gold' : ''}">
-        <div class="bracket-title">${isGold ? '🏆 ' : ''}${m.phase} (${getRegulationMinutes(m)}')</div>
+        <div class="bracket-title">${isGold ? '🏆 ' : ''}${m.phase} (${getMatchDurationLabel(m)})</div>
         ${buildMatchCardHTML(m, true)}
       </div>`;
     });
@@ -1364,17 +1407,21 @@
   }
 
   function buildMatchCardHTML(m, compact = false) {
-    const regMins = getRegulationMinutes(m);
     const pill = getMatchStatusPillHTML(m);
-    const scoreText = m.status === "scheduled" ? "VS" : `${m.homeScore} - ${m.awayScore}`;
+    const hasStartedAny = m.status !== "scheduled" || (isFinalMatch(m) && (m.half || 1) === 2);
+    const scoreText = hasStartedAny ? `${m.homeScore} - ${m.awayScore}` : "VS";
+    const legSub = isFinalMatch(m) && m.firstLegHomeScore !== null && m.firstLegAwayScore !== null
+      ? `<div class="leg-subnote">Andata: ${m.firstLegHomeScore} - ${m.firstLegAwayScore} · Ritorno: ${m.homeScore - m.firstLegHomeScore} - ${m.awayScore - m.firstLegAwayScore}</div>`
+      : (isFinalMatch(m) ? `<div class="leg-subnote">Formato: 10' Andata + 10' Ritorno</div>` : "");
     const penHTML = m.penaltiesNote ? `<div class="penalties-note">🎯 ${m.penaltiesNote}</div>` : "";
     return `<div class="match-card" style="${compact ? 'margin-bottom:0;' : ''}" onclick="openMatchModal('${m.id}')">
-      <div class="match-top"><span>${m.phase} · ${regMins}'</span>${pill}</div>
+      <div class="match-top"><span>${m.phase} · ${getMatchDurationLabel(m)}</span>${pill}</div>
       <div class="match-teams">
         <div class="team-home">${m.home}</div>
         <div class="score-box">${scoreText}</div>
         <div class="team-away">${m.away}</div>
       </div>
+      ${legSub}
       ${penHTML}
     </div>`;
   }
@@ -1428,12 +1475,34 @@
 
     const regMins = getRegulationMinutes(m);
     const addedMins = Number(m.addedTime || 0);
-    document.getElementById("modal-phase").innerText = `${m.phase} · Durata ${regMins}'`;
-    document.getElementById("admin-duration-label").innerText = `Stato Partita & Cronometro (${regMins} min)`;
+    const isFinal = isFinalMatch(m);
+    const currentHalf = m.half || 1;
+
+    document.getElementById("modal-phase").innerText = isFinal
+      ? `${m.phase} · Andata 10' + Ritorno 10' (Tempo ${currentHalf}/2)`
+      : `${m.phase} · Durata ${regMins}'`;
+    document.getElementById("admin-duration-label").innerText = isFinal
+      ? `Stato Finale · Tempo ${currentHalf === 1 ? "Andata (10')" : "Ritorno (10')"}`
+      : `Stato Partita & Cronometro (${regMins} min)`;
+
+    const leg2Btn = document.getElementById("btn-start-final-leg2");
+    if (leg2Btn) {
+      leg2Btn.style.display = isFinal && isAdmin ? "inline-block" : "none";
+    }
+
     document.getElementById("modal-home-name").innerText = m.home;
     document.getElementById("modal-away-name").innerText = m.away;
     document.getElementById("modal-score").innerText = `${m.homeScore} - ${m.awayScore}`;
     document.getElementById("modal-timer").innerText = getMatchTimeDisplay(m);
+
+    const legSubEl = document.getElementById("modal-leg-subnote");
+    if (isFinal && m.firstLegHomeScore !== null && m.firstLegAwayScore !== null) {
+      legSubEl.innerText = `Andata: ${m.firstLegHomeScore} - ${m.firstLegAwayScore} · Ritorno: ${m.homeScore - m.firstLegHomeScore} - ${m.awayScore - m.firstLegAwayScore}`;
+    } else if (isFinal) {
+      legSubEl.innerText = "Finalissima in due tempi: 10' Andata + 10' Ritorno";
+    } else {
+      legSubEl.innerText = "";
+    }
 
     const evTeamSel = document.getElementById("ev-team");
     if (evTeamSel && evTeamSel.options.length >= 2) {
@@ -1465,7 +1534,9 @@
     let isEndedBanner = false;
 
     if (m.status === "live" && getElapsedSeconds(m) >= regMins * 60 && addedMins > 0) {
-      alertMsg = `⏱ Tempo regolamentare (${regMins}') concluso: recupero +${addedMins}' in corso, chiusura automatica allo scadere.`;
+      alertMsg = `⏱ Tempo (${regMins}') concluso: recupero +${addedMins}' in corso, chiusura automatica allo scadere.`;
+    } else if (isFinal && currentHalf === 2 && m.status === "scheduled" && m.firstLegHomeScore !== null) {
+      alertMsg = `⏸ Andata (10') conclusa (${m.firstLegHomeScore} - ${m.firstLegAwayScore}). Premi "Avvia Ritorno" per i secondi 10'.`;
     } else if (m.status === "finished" && notifiedAutoFinishIds.has(m.id)) {
       alertMsg = `🔔 Tempo scaduto: partita terminata automaticamente!`;
       isEndedBanner = true;
@@ -1485,13 +1556,15 @@
 
     if (m.status === "live") {
       const isStoppage = getElapsedSeconds(m) >= regMins * 60 && addedMins > 0;
+      const legLabel = isFinal ? (currentHalf === 2 ? "RITORNO " : "ANDATA ") : "";
       document.getElementById("modal-status-badge").innerHTML = isStoppage
-        ? `<span class="status-pill status-live">● RECUPERO +${addedMins}' IN CORSO</span>`
-        : `<span class="status-pill status-live">● PARTITA IN CORSO (${regMins}')</span>`;
+        ? `<span class="status-pill status-live">● ${legLabel}RECUPERO +${addedMins}'</span>`
+        : `<span class="status-pill status-live">● ${legLabel}IN CORSO (${regMins}')</span>`;
     } else if (m.status === "finished") {
       document.getElementById("modal-status-badge").innerHTML = `<span class="status-pill status-finished">PARTITA TERMINATA</span>`;
     } else {
-      document.getElementById("modal-status-badge").innerHTML = `<span class="status-pill status-scheduled">IN PROGRAMMA</span>`;
+      const label = isFinal && currentHalf === 2 ? "RITORNO PRONTO (10')" : "IN PROGRAMMA";
+      document.getElementById("modal-status-badge").innerHTML = `<span class="status-pill status-scheduled">${label}</span>`;
     }
 
     const timeInput = document.getElementById("admin-time-label");
@@ -1546,7 +1619,11 @@
     if (st === "scheduled") {
       m.elapsedSec = 0;
       m.addedTime = 0;
+      m.half = 1;
+      m.firstLegHomeScore = null;
+      m.firstLegAwayScore = null;
       notifiedAutoFinishIds.delete(m.id);
+      notifiedAutoFinishIds.delete(`${m.id}_h1`);
     }
     m.status = st;
     await saveData();
@@ -1559,6 +1636,11 @@
     if (m.status === "finished" || (m.elapsedSec || 0) >= totalSec) {
       m.elapsedSec = 0;
       m.addedTime = 0;
+      if (isFinalMatch(m)) {
+        m.half = 1;
+        m.firstLegHomeScore = null;
+        m.firstLegAwayScore = null;
+      }
     }
     if ((m.elapsedSec || 0) >= regSec && Number(m.addedTime || 0) === 0) {
       m.elapsedSec = 0;
@@ -1567,6 +1649,25 @@
     m.status = "live";
     if (!m.startedAt) m.startedAt = Date.now();
     await saveData();
+  };
+
+  window.startFinalReturnLeg = async () => {
+    if (!isAdmin) return;
+    const m = currentData.matches.find(x => x.id === selectedMatchId);
+    if (!m || !isFinalMatch(m)) return;
+    if (m.firstLegHomeScore === null || m.firstLegAwayScore === null) {
+      m.firstLegHomeScore = Number(m.homeScore || 0);
+      m.firstLegAwayScore = Number(m.awayScore || 0);
+    }
+    m.half = 2;
+    m.elapsedSec = 0;
+    m.startedAt = Date.now();
+    m.addedTime = 0;
+    m.status = "live";
+    m.timeLabel = "Ritorno Live (10')";
+    await saveData();
+    renderAll();
+    renderMatchModal(false);
   };
 
   window.pauseMatchLive = async () => {
@@ -1647,7 +1748,9 @@
     if (!confirm("Azzerare punteggio, cronometro ed eventi di questa partita?")) return;
     const m = currentData.matches.find(x => x.id === selectedMatchId);
     m.homeScore = 0; m.awayScore = 0; m.events = []; m.elapsedSec = 0; m.startedAt = null; m.addedTime = 0; m.penaltiesNote = ""; m.status = "scheduled";
+    m.half = 1; m.firstLegHomeScore = null; m.firstLegAwayScore = null;
     notifiedAutoFinishIds.delete(m.id);
+    notifiedAutoFinishIds.delete(`${m.id}_h1`);
     await saveData();
   };
 
@@ -1729,7 +1832,6 @@
         for (const c of candidates) {
           const m = list[c.idx];
           const prevStreak = {};
-          const teamsInMatch = new Set();
 
           Object.keys(streak).forEach(k => {
             prevStreak[k] = streak[k];
@@ -1737,8 +1839,6 @@
           });
           streak[m.home] = (prevStreak[m.home] || 0) + 1;
           streak[m.away] = (prevStreak[m.away] || 0) + 1;
-          teamsInMatch.add(m.home);
-          teamsInMatch.add(m.away);
 
           totalPlayed[m.home] = (totalPlayed[m.home] || 0) + 1;
           totalPlayed[m.away] = (totalPlayed[m.away] || 0) + 1;
@@ -1764,7 +1864,6 @@
       solve(true, true) ||
       solve(true, false) ||
       (() => {
-        // Fallback greedy con limite di striscia su una copia mescolata/ordinata
         const pool = [...list];
         const out = [];
         const streak = {};
@@ -1853,25 +1952,20 @@
     const teamsB = format === "double_group" ? parsedB.teams : [];
     const rosters = { ...parsedA.rosters, ...(format === "double_group" ? parsedB.rosters : {}) };
 
+    const finalBase = [
+      { id: "sf1", phase: "Semifinale 1", isFinalPhase: true, home: format === "double_group" ? "1° Girone A" : "1° Classificata", away: format === "double_group" ? "2° Girone B" : "4° Classificata", homeScore: 0, awayScore: 0, status: "scheduled", timeLabel: "Semifinale", elapsedSec: 0, startedAt: null, addedTime: 0, penaltiesNote: "", events: [] },
+      { id: "sf2", phase: "Semifinale 2", isFinalPhase: true, home: format === "double_group" ? "1° Girone B" : "2° Classificata", away: format === "double_group" ? "2° Girone A" : "3° Classificata", homeScore: 0, awayScore: 0, status: "scheduled", timeLabel: "Semifinale", elapsedSec: 0, startedAt: null, addedTime: 0, penaltiesNote: "", events: [] },
+      { id: "f34", phase: "Finale 3°/4° Posto", isFinalPhase: true, home: "Perdente SF1", away: "Perdente SF2", homeScore: 0, awayScore: 0, status: "scheduled", timeLabel: "Finale 3°/4°", elapsedSec: 0, startedAt: null, addedTime: 0, penaltiesNote: "", events: [] },
+      { id: "fin", phase: "FINALISSIMA (A/R)", isFinalPhase: true, half: 1, firstLegHomeScore: null, firstLegAwayScore: null, home: "Vincente SF1", away: "Vincente SF2", homeScore: 0, awayScore: 0, status: "scheduled", timeLabel: "Andata 10' + Ritorno 10'", elapsedSec: 0, startedAt: null, addedTime: 0, penaltiesNote: "", events: [] }
+    ];
+
     let matches = [];
     if (format === "double_group") {
       const groupAMatches = generateRoundRobin(teamsA, "Girone A", legs, "ga");
       const groupBMatches = generateRoundRobin(teamsB, "Girone B", legs, "gb");
-      matches = [
-        ...interleaveGroups(groupAMatches, groupBMatches),
-        { id: "sf1", phase: "Semifinale 1", isFinalPhase: true, home: "1° Girone A", away: "2° Girone B", homeScore: 0, awayScore: 0, status: "scheduled", timeLabel: "Semifinale", elapsedSec: 0, startedAt: null, addedTime: 0, penaltiesNote: "", events: [] },
-        { id: "sf2", phase: "Semifinale 2", isFinalPhase: true, home: "1° Girone B", away: "2° Girone A", homeScore: 0, awayScore: 0, status: "scheduled", timeLabel: "Semifinale", elapsedSec: 0, startedAt: null, addedTime: 0, penaltiesNote: "", events: [] },
-        { id: "f34", phase: "Finale 3°/4° Posto", isFinalPhase: true, home: "Perdente SF1", away: "Perdente SF2", homeScore: 0, awayScore: 0, status: "scheduled", timeLabel: "Finale 3°/4°", elapsedSec: 0, startedAt: null, addedTime: 0, penaltiesNote: "", events: [] },
-        { id: "fin", phase: "FINALISSIMA", isFinalPhase: true, home: "Vincente SF1", away: "Vincente SF2", homeScore: 0, awayScore: 0, status: "scheduled", timeLabel: "Finale", elapsedSec: 0, startedAt: null, addedTime: 0, penaltiesNote: "", events: [] }
-      ];
+      matches = [...interleaveGroups(groupAMatches, groupBMatches), ...finalBase];
     } else {
-      matches = [
-        ...generateRoundRobin(teamsA, "Girone Unico", legs, "gu"),
-        { id: "sf1", phase: "Semifinale 1", isFinalPhase: true, home: "1° Classificata", away: "4° Classificata", homeScore: 0, awayScore: 0, status: "scheduled", timeLabel: "Semifinale", elapsedSec: 0, startedAt: null, addedTime: 0, penaltiesNote: "", events: [] },
-        { id: "sf2", phase: "Semifinale 2", isFinalPhase: true, home: "2° Classificata", away: "3° Classificata", homeScore: 0, awayScore: 0, status: "scheduled", timeLabel: "Semifinale", elapsedSec: 0, startedAt: null, addedTime: 0, penaltiesNote: "", events: [] },
-        { id: "f34", phase: "Finale 3°/4° Posto", isFinalPhase: true, home: "Perdente SF1", away: "Perdente SF2", homeScore: 0, awayScore: 0, status: "scheduled", timeLabel: "Finale 3°/4°", elapsedSec: 0, startedAt: null, addedTime: 0, penaltiesNote: "", events: [] },
-        { id: "fin", phase: "FINALISSIMA", isFinalPhase: true, home: "Vincente SF1", away: "Vincente SF2", homeScore: 0, awayScore: 0, status: "scheduled", timeLabel: "Finale", elapsedSec: 0, startedAt: null, addedTime: 0, penaltiesNote: "", events: [] }
-      ];
+      matches = [...generateRoundRobin(teamsA, "Girone Unico", legs, "gu"), ...finalBase];
     }
 
     currentData = { name, format, teamsA, teamsB, rosters, matches };
